@@ -248,6 +248,68 @@
         return $result->fetch_assoc();
     }
 
+    function getLoanOfficerApprovalPrincipalTotals($conn, $officerEmail) {
+        $stmt = $conn->prepare(
+            "SELECT
+                COALESCE(SUM(CASE
+                    WHEN la.approved_at >= CURDATE()
+                     AND la.approved_at < CURDATE() + INTERVAL 1 DAY
+                    THEN COALESCE(la.principal, 0)
+                    ELSE 0
+                END), 0) AS today_total_principal,
+                COALESCE(SUM(CASE
+                    WHEN la.approved_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+                     AND la.approved_at < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')
+                    THEN COALESCE(la.principal, 0)
+                    ELSE 0
+                END), 0) AS month_total_principal
+             FROM loan_applications la
+             INNER JOIN borrowers b ON b.id = la.borrower
+             WHERE la.loan_status = 'approved'
+               AND b.loan_officer = ?"
+        );
+        if (!$stmt) {
+            throw new RuntimeException('Unable to prepare loan officer approval totals: ' . $conn->error);
+        }
+
+        $stmt->bind_param('s', $officerEmail);
+        if (!$stmt->execute()) {
+            $error = $stmt->error;
+            $stmt->close();
+            throw new RuntimeException('Unable to calculate loan officer approval totals: ' . $error);
+        }
+
+        $totals = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$totals) {
+            throw new RuntimeException('Loan officer approval totals were not returned.');
+        }
+
+        return $totals;
+    }
+
+    function getCurrentMonthInterestBreakdownTotal($conn) {
+        $result = $conn->query(
+            "SELECT COALESCE(SUM(GREATEST(0, l.total_amount - l.principal)), 0) AS total_interest
+             FROM loan_applications l
+             INNER JOIN borrowers b ON l.borrower = b.id
+             LEFT JOIN users u ON b.loan_officer = u.email
+             LEFT JOIN areas a ON u.area = a.area_id
+             WHERE (
+                    l.loan_status IN ('approved', 'rolled_over')
+                    OR LOWER(TRIM(COALESCE(l.loan_status, ''))) LIKE '%roll%'
+             )
+               AND l.loan_release_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+               AND l.loan_release_date < DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-01')"
+        );
+        if (!$result) {
+            throw new RuntimeException('Unable to calculate current-month interest from the interest breakdown: ' . $conn->error);
+        }
+
+        $totals = $result->fetch_assoc();
+        return (float) ($totals['total_interest'] ?? 0);
+    }
+
     function buildLoanApprovalEmailBody($recipientName, $details, $installmentAmount, $maturityDate, $managerTotals = null, $includeProjectedInterest = true, $repaymentSchedule = []) {
         $escape = static function ($value) {
             return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -299,7 +361,7 @@
             $body .= '<strong>Month Principal:</strong> KES ' . number_format((float) $managerTotals['month_total_principal'], 2);
             if ($includeProjectedInterest) {
                 $body .= '<br><strong>Today\'s Interest:</strong> KES ' . number_format((float) $managerTotals['today_total_projected_interest'], 2);
-                $body .= '<br><strong>Month Interest:</strong> KES ' . number_format((float) $managerTotals['month_total_projected_interest'], 2);
+                $body .= '<br><strong>Current-Month Interest:</strong> KES ' . number_format((float) $managerTotals['month_total_interest'], 2);
             }
             $body .= '</div>';
         }
@@ -751,24 +813,30 @@
                         $maturityDateDisplay = $maturityDate ? $maturityDate->format('d/m/Y') : 'Not available';
                         $todayTotals = getTodaysLoanApprovalTotals($conn);
                         $monthTotals = getMonthLoanApprovalTotals($conn);
+                        $currentMonthInterest = getCurrentMonthInterestBreakdownTotal($conn);
                         $managerTotals = [
                             'today_total_principal' => (float) ($todayTotals['total_principal'] ?? 0),
                             'month_total_principal' => (float) ($monthTotals['total_principal'] ?? 0),
                             'today_total_projected_interest' => (float) ($todayTotals['total_projected_interest'] ?? 0),
-                            'month_total_projected_interest' => (float) ($monthTotals['total_projected_interest'] ?? 0),
+                            'month_total_interest' => $currentMonthInterest,
                         ];
                         $officerEmail = trim((string) ($loanDetails['officer_email'] ?? ''));
                         $officerName = trim((string) ($loanDetails['officer_name'] ?? ''));
 
                         if ($officerEmail !== '') {
                             try {
+                                $officerPrincipalTotals = getLoanOfficerApprovalPrincipalTotals($conn, $officerEmail);
+                                $officerTotals = [
+                                    'today_total_principal' => (float) ($officerPrincipalTotals['today_total_principal'] ?? 0),
+                                    'month_total_principal' => (float) ($officerPrincipalTotals['month_total_principal'] ?? 0),
+                                ];
                                 $repaymentSchedule = getLoanRepaymentScheduleForNotification($conn, $loan_id);
                                 $officerBody = buildLoanApprovalEmailBody(
                                     $officerName !== '' ? $officerName : 'Loan Officer',
                                     $loanDetails,
                                     $installmentAmount,
                                     $maturityDateDisplay,
-                                    $managerTotals,
+                                    $officerTotals,
                                     false,
                                     $repaymentSchedule
                                 );

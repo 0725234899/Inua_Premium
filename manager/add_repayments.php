@@ -281,7 +281,6 @@ function sendCombinedStaffNotification($loan_id, $amount_paid, $conn) {
     $body .= '<tr><td style="padding:18px 24px;">';
     $body .= '<p style="margin:0 0 8px;">Dear ' . htmlspecialchars($greet) . ',</p>';
     $body .= '<p style="margin:0 0 12px;">The client <strong>' . htmlspecialchars($details['borrower_name'] ?? '') . '</strong> has paid <strong>KES ' . number_format($amount_paid, 2) . '</strong>.</p>';
-    $body .= '<div style="margin:0 0 16px;padding:10px 12px;border:1px solid #dbeafe;border-radius:8px;background:#eff6ff;font-size:14px;color:#0f172a;"><strong>Monthly Interest (' . htmlspecialchars(date('F Y')) . '):</strong> KES ' . number_format($currentMonthInterest, 2) . '<br><span style="font-size:12px;color:#475569;">Live total matching the current-month period in Interest Breakdown.</span></div>';
 
     // Loan terms if available
     if (!empty($loanTerms)) {
