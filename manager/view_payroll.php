@@ -583,7 +583,10 @@ if ($queuedPayrollId > 0 && $queuedPayrollPeriod !== '' && empty($_SESSION['payr
 
     if (!empty($summaryRecords)) {
         $managerCredentials = getPayrollEmailAccount();
-        $managerEmail = $managerCredentials['sender_email'] ?? '';
+        $managerEmail = trim((string) ($managerCredentials['sender_email'] ?? ''));
+        $adminAccount = getAdminAuthenticatorAccount();
+        $adminEmail = trim((string) ($adminAccount['admin_email'] ?? ''));
+        $adminEmailIsValid = $adminEmail !== '' && filter_var($adminEmail, FILTER_VALIDATE_EMAIL) !== false;
         if ($managerEmail !== '' && !empty($managerCredentials['sender_app_password'])) {
             try {
                 $payrollAnalytics = getPayrollStaffAnalytics($conn, $summaryRecords[0]['pay_date']);
@@ -602,13 +605,23 @@ if ($queuedPayrollId > 0 && $queuedPayrollPeriod !== '' && empty($_SESSION['payr
                 $summaryMail->Port = $smtpSettings['port'];
                 $summaryMail->setFrom($managerEmail, 'Inua Premium Services Payroll');
                 $summaryMail->addAddress($managerEmail, 'Payroll Manager');
+                if ($adminEmailIsValid && strcasecmp($adminEmail, $managerEmail) !== 0) {
+                    $summaryMail->addCC($adminEmail, 'Payroll Admin');
+                }
                 $summaryMail->Subject = 'Payroll Summary - ' . $queuedPayrollPeriod;
                 $summaryMail->isHTML(true);
                 $summaryMail->Body = '<p>Attached is the payroll summary for <strong>' . safe($queuedPayrollPeriod) . '</strong>.</p><p>This report contains the payroll records sent to staff.</p>';
                 $summaryMail->AltBody = 'Attached is the payroll summary for ' . $queuedPayrollPeriod . '.';
                 $summaryMail->addStringAttachment(buildStructuredPayrollSummaryPdf($summaryRecords, $queuedPayrollPeriod, $summaryRecords[0]['pay_date'], $payrollAnalytics), 'payroll-summary-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $queuedPayrollPeriod) . '.pdf', 'base64', 'application/pdf');
                 $summaryMail->send();
-                $message = 'Payroll payslips sent to staff and summary report emailed to the manager.';
+                if ($adminEmailIsValid) {
+                    $message = 'Payroll payslip and summary report sent successfully.';
+                } else {
+                    $message = 'Payroll payslips sent to staff and summary report emailed to the manager.';
+                    $error = $adminEmail === ''
+                        ? 'The admin copy was not sent because no system admin email is configured in Admin Email Settings.'
+                        : 'The admin copy was not sent because the system admin email is invalid.';
+                }
             } catch (Exception $e) {
                 $error = 'Payslips were sent, but the manager summary email failed: ' . $summaryMail->ErrorInfo;
             }

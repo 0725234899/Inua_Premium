@@ -449,6 +449,7 @@
             ['title' => 'Application Form', 'url' => 'application_form.php', 'icon' => 'bi bi-file-text'],
             ['title' => 'Interview Letter', 'url' => 'interview_letter.php', 'icon' => 'bi bi-envelope-paper'],
             ['title' => 'Offer Letter', 'url' => 'offer_letter.php', 'icon' => 'bi bi-file-richtext'],
+            ['title' => 'Loan Agreement Letter', 'url' => 'loan_agreement_letter.php', 'icon' => 'bi bi-file-earmark-text'],
             ['title' => 'Performance Contract Letter', 'url' => 'performance_contract_letter.php', 'icon' => 'bi bi-journal-text'],
             ['title' => 'Asset Recovery Letter', 'url' => 'asset_recovery_letter.php', 'icon' => 'bi bi-shield-check'],
             ['title' => 'Termination Letter', 'url' => 'termination_letter.php', 'icon' => 'bi bi-person-x']
