@@ -991,7 +991,40 @@
         }
     }
 
-    function getLoans($search = '') {
+    function getLoanCount($search = '') {
+        global $conn;
+
+        $sql = "SELECT COUNT(*) AS loan_count
+                FROM loan_applications l
+                INNER JOIN borrowers b ON l.borrower = b.id";
+        if ($search !== '') {
+            $sql .= " WHERE b.full_name LIKE ? OR b.mobile LIKE ?";
+        }
+
+        $stmt = $conn->prepare($sql);
+        if ($stmt === false) {
+            echo "Error preparing loan count query: " . $conn->error;
+            return 0;
+        }
+
+        if ($search !== '') {
+            $param = "%" . $search . "%";
+            $stmt->bind_param("ss", $param, $param);
+        }
+
+        if (!$stmt->execute()) {
+            echo "Error retrieving loan count: " . $stmt->error;
+            $stmt->close();
+            return 0;
+        }
+
+        $loanCount = (int) ($stmt->get_result()->fetch_assoc()['loan_count'] ?? 0);
+        $stmt->close();
+
+        return $loanCount;
+    }
+
+    function getLoans($search = '', $limit = 25, $offset = 0) {
         global $conn;
         $loans = array();
         $durationUnitSelect = loanApplicationColumnExists($conn, 'loan_duration_unit')
@@ -1002,37 +1035,61 @@
             : "'monthly' AS interest_calculation";
 
         $sql = "SELECT 
-                    l.id AS loan_id, 
-                    l.borrower,
-                    b.full_name AS borrower_name, 
-                    b.mobile AS borrower_mobile,
-                    l.principal, 
-                    l.loan_duration AS duration, 
-                    l.number_of_repayments AS repayments_count, 
-                    l.total_amount,
-                    l.loan_product,
-                    l.loan_release_date,
-                    l.interest_method,
-                    {$interestCalculationSelect},
-                    l.loan_interest,
-                    {$durationUnitSelect},
-                    l.repayment_cycle,
-                    l.processing_fee,
-                    l.registration_fee,
-                    l.total_amount_inclusive,
-                    COALESCE((SELECT MAX(rm.repayment_date) FROM repayments rm WHERE rm.loan_id = l.id), '') AS projected_maturity_date,
-                    COALESCE((SELECT rs.amount FROM repayments rs WHERE rs.loan_id = l.id ORDER BY rs.repayment_date ASC LIMIT 1), 0) AS repayment_amount,
-                    l.loan_status AS status,
-                    COALESCE((SELECT SUM(r.paid) FROM repayments r WHERE r.loan_id = l.id), 0) + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = l.id), 0) AS total_paid,
-                    (l.total_amount - l.principal) AS interest_amount
-                FROM loan_applications l 
-                INNER JOIN borrowers b ON l.borrower = b.id";
+                    page.loan_id,
+                    page.borrower,
+                    page.borrower_name,
+                    page.borrower_mobile,
+                    page.principal,
+                    page.duration,
+                    page.repayments_count,
+                    page.total_amount,
+                    page.loan_product,
+                    page.loan_release_date,
+                    page.interest_method,
+                    page.interest_calculation,
+                    page.loan_interest,
+                    page.loan_duration_unit,
+                    page.repayment_cycle,
+                    page.processing_fee,
+                    page.registration_fee,
+                    page.total_amount_inclusive,
+                    COALESCE((SELECT MAX(rm.repayment_date) FROM repayments rm WHERE rm.loan_id = page.loan_id), '') AS projected_maturity_date,
+                    COALESCE((SELECT rs.amount FROM repayments rs WHERE rs.loan_id = page.loan_id ORDER BY rs.repayment_date ASC LIMIT 1), 0) AS repayment_amount,
+                    page.status,
+                    COALESCE((SELECT SUM(r.paid) FROM repayments r WHERE r.loan_id = page.loan_id), 0) + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = page.loan_id), 0) AS total_paid,
+                    (page.total_amount - page.principal) AS interest_amount
+                FROM (
+                    SELECT
+                        l.id AS loan_id,
+                        l.borrower,
+                        b.full_name AS borrower_name,
+                        b.mobile AS borrower_mobile,
+                        l.principal,
+                        l.loan_duration AS duration,
+                        l.number_of_repayments AS repayments_count,
+                        l.total_amount,
+                        l.loan_product,
+                        l.loan_release_date,
+                        l.interest_method,
+                        {$interestCalculationSelect},
+                        l.loan_interest,
+                        {$durationUnitSelect},
+                        l.repayment_cycle,
+                        l.processing_fee,
+                        l.registration_fee,
+                        l.total_amount_inclusive,
+                        l.loan_status AS status
+                    FROM loan_applications l
+                    INNER JOIN borrowers b ON l.borrower = b.id";
 
         if ($search !== '') {
             $sql .= " WHERE b.full_name LIKE ? OR b.mobile LIKE ?";
         }
 
-        $sql .= " ORDER BY CASE WHEN l.loan_status = 'pending' OR l.loan_status = '0' THEN 0 ELSE 1 END, l.id DESC";
+        $sql .= " ORDER BY CASE WHEN l.loan_status = 'pending' OR l.loan_status = '0' THEN 0 ELSE 1 END, l.id DESC
+                  LIMIT ? OFFSET ?
+                ) AS page
+                ORDER BY CASE WHEN page.status = 'pending' OR page.status = '0' THEN 0 ELSE 1 END, page.loan_id DESC";
 
         $stmt = $conn->prepare($sql);
         if ($stmt === false) {
@@ -1042,28 +1099,38 @@
 
         if ($search !== '') {
             $param = "%" . $search . "%";
-            $stmt->bind_param("ss", $param, $param);
+            $stmt->bind_param("ssii", $param, $param, $limit, $offset);
+        } else {
+            $stmt->bind_param("ii", $limit, $offset);
         }
 
-        $stmt->execute();
+        if (!$stmt->execute()) {
+            echo "Error retrieving loans: " . $stmt->error;
+            $stmt->close();
+            return $loans;
+        }
         $result = $stmt->get_result();
 
         if ($result === FALSE) {
             echo "Error: " . $conn->error;
+            $stmt->close();
             return $loans;
         }
 
-        if ($result->num_rows > 0) {
-            while ($row = $result->fetch_assoc()) {
-                $loans[] = $row;
-            }
+        while ($row = $result->fetch_assoc()) {
+            $loans[] = $row;
         }
 
+        $stmt->close();
         return $loans;
     }
     
     $searchQuery = trim($_GET['search'] ?? '');
-    $loans = getLoans($searchQuery);
+    $loanPageSize = 25;
+    $totalLoans = getLoanCount($searchQuery);
+    $totalLoanPages = max(1, (int) ceil($totalLoans / $loanPageSize));
+    $currentLoanPage = min(max(1, (int) ($_GET['page'] ?? 1)), $totalLoanPages);
+    $loans = getLoans($searchQuery, $loanPageSize, ($currentLoanPage - 1) * $loanPageSize);
     ?>
     <main class="main">
         <section class="section">
@@ -1072,6 +1139,7 @@
                     <h1>Loan Applications</h1>
                     <form method="get" class="d-flex" style="max-width: 420px; width: 100%;">
                         <input type="search" name="search" class="form-control me-2" placeholder="Search by phone number or name" value="<?= htmlspecialchars($searchQuery); ?>">
+                        <input type="hidden" name="page" value="1">
                         <button type="submit" class="btn btn-primary">Search</button>
                     </form>
                 </div>
@@ -1088,6 +1156,11 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <?php if (empty($loans)): ?>
+                            <tr>
+                                <td colspan="5" class="text-center">No loan records found.</td>
+                            </tr>
+                        <?php endif; ?>
                         <?php foreach ($loans as $loan): ?>
                             <tr>
                                 <td><?= htmlspecialchars($loan['borrower_name']); ?></td>
@@ -1240,6 +1313,28 @@
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <span>
+                        <?php
+                        $firstLoanOnPage = $totalLoans === 0 ? 0 : (($currentLoanPage - 1) * $loanPageSize) + 1;
+                        $lastLoanOnPage = min($currentLoanPage * $loanPageSize, $totalLoans);
+                        ?>
+                        Showing <?= $firstLoanOnPage; ?>–<?= $lastLoanOnPage; ?> of <?= $totalLoans; ?> loans
+                    </span>
+                    <nav aria-label="Loan pages">
+                        <ul class="pagination mb-0">
+                            <li class="page-item <?= $currentLoanPage <= 1 ? 'disabled' : ''; ?>">
+                                <a class="page-link" href="?search=<?= rawurlencode($searchQuery); ?>&amp;page=<?= max(1, $currentLoanPage - 1); ?>" aria-label="Previous page">Previous</a>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">Page <?= $currentLoanPage; ?> of <?= $totalLoanPages; ?></span>
+                            </li>
+                            <li class="page-item <?= $currentLoanPage >= $totalLoanPages ? 'disabled' : ''; ?>">
+                                <a class="page-link" href="?search=<?= rawurlencode($searchQuery); ?>&amp;page=<?= min($totalLoanPages, $currentLoanPage + 1); ?>" aria-label="Next page">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
             </div>
         </section>
     </main>
