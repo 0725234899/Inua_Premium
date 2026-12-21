@@ -235,14 +235,11 @@ function sendCombinedStaffNotification($loan_id, $amount_paid, $conn) {
     $outstanding = number_format($loanSummary['outstanding_balance'] ?? 0, 2);
     $overdue = number_format($loanSummary['overdue_balance'] ?? 0, 2);
 
-    $portfolioMetrics = getLoanOfficerPortfolioMetrics($officerEmail, $conn);
-    $totalLoanBook = number_format($portfolioMetrics['loan_book'] ?? 0, 2);
-    $totalArrears = number_format($portfolioMetrics['overdue_balance'] ?? 0, 2);
-    $totalClients = intval($portfolioMetrics['total_clients'] ?? 0);
-    $clientsInArrears = intval($portfolioMetrics['clients_in_arrears'] ?? 0);
-    $todayDuesValue = getLoanOfficerTodayDues($officerEmail, $conn);
-    $todayDues = number_format($todayDuesValue, 2);
-    $parPercentage = number_format($portfolioMetrics['par'] ?? 0, 2);
+    try {
+        $portfolioMetrics = getLoanOfficerPortfolioMetrics(trim($details['officer_email'] ?? ''), $conn);
+    } catch (RuntimeException $e) {
+        return "<div class='alert alert-warning text-center'>Payment saved but the officer notification was not sent because portfolio figures could not be calculated: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div>";
+    }
 
     // Recent payments
     $payments = [];
@@ -337,14 +334,6 @@ function sendCombinedStaffNotification($loan_id, $amount_paid, $conn) {
             $body .= '</div>';
         }
 
-        // Fetch the assigned loan officer's portfolio metrics for footer
-        $officerDetails = getLoanNotificationDetails($loan_id, $conn);
-        $officerEmail = trim($officerDetails['officer_email'] ?? '');
-        $portfolioMetrics = getLoanOfficerPortfolioMetrics($officerEmail, $conn);
-        $lb = number_format($portfolioMetrics['loan_book'] ?? 0, 2);
-        $par = number_format($portfolioMetrics['par'] ?? 0, 2);
-        $noc = intval($portfolioMetrics['total_clients'] ?? 0);
-        $nocA = intval($portfolioMetrics['clients_in_arrears'] ?? 0);
     }
 
     // Recent payments table
@@ -361,8 +350,8 @@ function sendCombinedStaffNotification($loan_id, $amount_paid, $conn) {
     }
 
     if (empty($footerMetricsAppended)) {
-        $body .= '<div style="margin-top:12px;padding:8px 10px;background:#f0f4f8;border:1px solid #e2e8f0;border-radius:8px;font-style:italic;font-size:13px;color:#475569;">LB: KES ' . $lb . ' | PAR: ' . $par . '% | NoC: ' . $noc . ' | NoC-A: ' . $nocA . '</div>';
-        $body .= '<p style="margin:12px 0 0;font-size:14px;color:#0f172a;">Thank you,<br>' . htmlspecialchars(!empty($officerName) ? $officerName : ($officerDetails['loan_officer_name'] ?? $officerEmail)) . (!empty($officerEmail) ? '<br>' . htmlspecialchars($officerEmail) : '') . '</p>';
+        $body .= renderLoanOfficerPortfolioFooter($portfolioMetrics);
+        $body .= '<p style="margin:12px 0 0;font-size:14px;color:#0f172a;">Thank you,<br>' . htmlspecialchars(!empty($officerName) ? $officerName : ($details['loan_officer_name'] ?? $officerEmail)) . (!empty($officerEmail) ? '<br>' . htmlspecialchars($officerEmail) : '') . '</p>';
         $footerMetricsAppended = true;
     }
     $body .= '</td></tr></table></td></tr></table></body></html>';
@@ -775,118 +764,168 @@ function getLoanBalanceSummary($loan_id, $conn) {
     return $stmt->get_result()->fetch_assoc();
 }
 
+function getLoanOfficerMetric($conn, $sql, $officerId, $column) {
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new RuntimeException('Unable to prepare loan officer portfolio metric query: ' . $conn->error);
+    }
+
+    $stmt->bind_param('i', $officerId);
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
+        $stmt->close();
+        throw new RuntimeException('Unable to load loan officer portfolio metric: ' . $error);
+    }
+
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return $row[$column] ?? 0;
+}
+
 function getLoanOfficerPortfolioMetrics($officerEmail, $conn) {
     $officerEmail = trim((string) $officerEmail);
     if ($officerEmail === '') {
-        return ['loan_book' => 0.0, 'overdue_balance' => 0.0, 'par' => 0.0, 'total_clients' => 0, 'clients_in_arrears' => 0, 'total_dues' => 0.0];
+        return [
+            'total_disbursed_principal' => 0.0,
+            'loan_book' => 0.0,
+            'performing_book' => 0.0,
+            'overdue_balance' => 0.0,
+            'par' => 0.0,
+            'total_clients' => 0,
+            'clients_in_arrears' => 0,
+            'total_dues' => 0.0,
+        ];
     }
 
-    $borrowerStmt = $conn->prepare("SELECT id FROM borrowers WHERE loan_officer = ?");
-    if (!$borrowerStmt) {
-        return ['loan_book' => 0.0, 'overdue_balance' => 0.0, 'par' => 0.0, 'total_clients' => 0, 'clients_in_arrears' => 0, 'total_dues' => 0.0];
+    $officerStmt = $conn->prepare("SELECT id FROM users WHERE email = ? AND role_id = '2' LIMIT 1");
+    if (!$officerStmt) {
+        throw new RuntimeException('Unable to prepare loan officer lookup: ' . $conn->error);
     }
-
-    $borrowerStmt->bind_param('s', $officerEmail);
-    $borrowerStmt->execute();
-    $borrowerResult = $borrowerStmt->get_result();
-
-    $loanBook = 0.0;
-    $overdueBalance = 0.0;
-    $totalClients = 0;
-    $clientsInArrears = 0;
-
-    while ($borrower = $borrowerResult->fetch_assoc()) {
-        $borrowerId = (int) ($borrower['id'] ?? 0);
-        if ($borrowerId <= 0) {
-            continue;
-        }
-
-        $loanStmt = $conn->prepare("SELECT la.id, la.total_amount, COALESCE(SUM(r.paid), 0) + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = la.id), 0) AS total_paid
-            FROM loan_applications la
-            LEFT JOIN repayments r ON r.loan_id = la.id
-            WHERE la.borrower = ? AND la.loan_status = 'approved'
-            GROUP BY la.id, la.total_amount");
-        if (!$loanStmt) {
-            continue;
-        }
-
-        $loanStmt->bind_param('i', $borrowerId);
-        $loanStmt->execute();
-        $loanRows = $loanStmt->get_result()->fetch_all(MYSQLI_ASSOC);
-        $loanStmt->close();
-
-        $borrowerOutstanding = 0.0;
-        foreach ($loanRows as $loan) {
-            $totalAmount = (float) ($loan['total_amount'] ?? 0);
-            $totalPaid = (float) ($loan['total_paid'] ?? 0);
-            $borrowerOutstanding += max(0.0, $totalAmount - $totalPaid);
-        }
-
-        if ($borrowerOutstanding > 0) {
-            $totalClients++;
-        }
-
-        $loanBook += $borrowerOutstanding;
-
-        $arrearsStmt = $conn->prepare("SELECT GREATEST(
-                COALESCE(SUM(CASE
-                    WHEN repayments.repayment_date < CURDATE() THEN COALESCE(repayments.amount, 0)
-                    ELSE 0
-                END), 0)
-                - COALESCE(SUM(COALESCE(repayments.paid, 0)), 0),
-                0
-            ) AS total_overdue
-            FROM borrowers
-            LEFT JOIN loan_applications ON borrowers.id = loan_applications.borrower
-            LEFT JOIN repayments ON loan_applications.id = repayments.loan_id
-            WHERE borrowers.id = ? AND loan_applications.loan_status = 'approved'
-            GROUP BY borrowers.id");
-        if ($arrearsStmt) {
-            $arrearsStmt->bind_param('i', $borrowerId);
-            $arrearsStmt->execute();
-            $arrearsRow = $arrearsStmt->get_result()->fetch_assoc();
-            $arrearsStmt->close();
-            $borrowerOverdue = (float) ($arrearsRow['total_overdue'] ?? 0.0);
-            $overdueBalance += $borrowerOverdue;
-
-            if ($borrowerOutstanding > 0 && $borrowerOverdue > 0) {
-                $clientsInArrears++;
-            }
-        }
+    $officerStmt->bind_param('s', $officerEmail);
+    if (!$officerStmt->execute()) {
+        $error = $officerStmt->error;
+        $officerStmt->close();
+        throw new RuntimeException('Unable to load loan officer: ' . $error);
     }
+    $officerRow = $officerStmt->get_result()->fetch_assoc();
+    $officerStmt->close();
+    if (!$officerRow) {
+        throw new RuntimeException('No loan officer was found for portfolio email ' . $officerEmail);
+    }
+    $officerId = (int) $officerRow['id'];
 
-    $borrowerStmt->close();
+    $loanTotals = $conn->prepare("SELECT
+            CEIL(COALESCE(SUM(loan_applications.total_amount), 0)) AS total_loans,
+            CEIL(COALESCE(SUM(loan_applications.principal), 0)) AS total_principal
+        FROM loan_applications
+        LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+        LEFT JOIN users ON borrowers.loan_officer = users.email
+        WHERE loan_applications.loan_status = 'approved' AND users.id = ?");
+    if (!$loanTotals) {
+        throw new RuntimeException('Unable to prepare loan officer loan totals query: ' . $conn->error);
+    }
+    $loanTotals->bind_param('i', $officerId);
+    if (!$loanTotals->execute()) {
+        $error = $loanTotals->error;
+        $loanTotals->close();
+        throw new RuntimeException('Unable to load loan officer loan totals: ' . $error);
+    }
+    $loanTotalsRow = $loanTotals->get_result()->fetch_assoc();
+    $loanTotals->close();
 
-    $par = $loanBook > 0 ? ($overdueBalance / $loanBook) * 100 : 0;
+    $totalPaid = (float) getLoanOfficerMetric(
+        $conn,
+        "SELECT CEIL(SUM(repayments.paid + COALESCE(
+                    (SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0
+                ))) AS total_paid
+         FROM repayments
+         INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id
+         LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+         LEFT JOIN users ON borrowers.loan_officer = users.email
+         WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
+        $officerId,
+        'total_paid'
+    );
+    $overdueSummary = getOverdueRepaymentSummary($conn, ['officer_id' => $officerId]);
+    $overdueBalance = (float) $overdueSummary['total_overdue'];
+    $totalClients = (int) getLoanOfficerMetric(
+        $conn,
+        "SELECT COUNT(*) AS total_clients
+         FROM (
+             SELECT borrowers.id
+             FROM borrowers
+             LEFT JOIN loan_applications ON borrowers.id = loan_applications.borrower
+             LEFT JOIN repayments ON loan_applications.id = repayments.loan_id
+             LEFT JOIN users ON borrowers.loan_officer = users.email
+             WHERE loan_applications.loan_status = 'approved' AND users.id = ?
+             GROUP BY borrowers.id
+             HAVING SUM(COALESCE(repayments.amount - repayments.paid, 0))
+                 - COALESCE((SELECT SUM(pa.amount)
+                             FROM penalty_actions pa
+                             INNER JOIN loan_applications pla ON pla.id = pa.loan_id
+                             WHERE pla.borrower = borrowers.id), 0) > 0
+         ) AS clients_with_balance",
+        $officerId,
+        'total_clients'
+    );
+    $totalLoanAmount = (float) ($loanTotalsRow['total_loans'] ?? 0);
+    $performingBook = max(0, $totalLoanAmount - $overdueBalance - $totalPaid);
+    $loanBook = $performingBook + $overdueBalance;
 
     return [
+        'total_disbursed_principal' => (float) ($loanTotalsRow['total_principal'] ?? 0),
         'loan_book' => $loanBook,
+        'performing_book' => $performingBook,
         'overdue_balance' => $overdueBalance,
-        'par' => $par,
+        'par' => $loanBook > 0 ? ($overdueBalance / $loanBook) * 100 : 0,
         'total_clients' => $totalClients,
-        'clients_in_arrears' => $clientsInArrears,
-        'total_dues' => 0.0,
+        'clients_in_arrears' => (int) $overdueSummary['total_overdue_count'],
+        'total_dues' => getLoanOfficerTodayDues($officerEmail, $conn),
     ];
 }
 
-// Returns the sum of due amounts scheduled for the given date (default: today)
-function getLoanOfficerTodayDues($officerEmail, $conn, $date = null) {
-        $date = $date ?? date('Y-m-d');
-        $sql = "SELECT COALESCE(SUM(GREATEST(r.amount - COALESCE(r.paid,0), 0)), 0) AS total_dues_today
-                        FROM repayments r
-                        INNER JOIN loan_applications la ON r.loan_id = la.id
-                        INNER JOIN borrowers b ON la.borrower = b.id
-                        WHERE DATE(r.repayment_date) = ?
-                            AND b.loan_officer = ?";
-
-        $stmt = $conn->prepare($sql);
-        if (!$stmt) return 0.0;
-        $stmt->bind_param('ss', $date, $officerEmail);
-        $stmt->execute();
-        $row = $stmt->get_result()->fetch_assoc();
+function getLoanOfficerTodayDues($officerEmail, $conn) {
+    $sql = "SELECT CEIL(SUM(r.amount - r.paid - COALESCE(
+                (SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = la.id), 0
+            ))) AS total_dues_today
+            FROM repayments r
+            INNER JOIN loan_applications la ON r.loan_id = la.id
+            LEFT JOIN borrowers b ON la.borrower = b.id
+            LEFT JOIN users u ON b.loan_officer = u.email
+            WHERE r.repayment_date = CURDATE()
+                AND la.loan_status = 'approved'
+                AND (r.amount - r.paid - COALESCE(
+                    (SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = la.id), 0
+                )) > 0
+                AND u.email = ?";
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new RuntimeException('Unable to prepare loan officer due loans query: ' . $conn->error);
+    }
+    $stmt->bind_param('s', $officerEmail);
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
         $stmt->close();
+        throw new RuntimeException('Unable to load loan officer due loans: ' . $error);
+    }
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return (float) ($row['total_dues_today'] ?? 0);
+}
 
-        return (float) ($row['total_dues_today'] ?? 0);
+function renderLoanOfficerPortfolioFooter($metrics) {
+    $amount = function ($value) {
+        return number_format(ceil((float) $value));
+    };
+
+    return '<div style="margin-top:12px;padding:10px 12px;background:#f0f4f8;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;line-height:1.7;color:#475569;">'
+        . 'LB: KES ' . $amount($metrics['loan_book'] ?? 0) . ' | '
+        . 'Total Arrears: KES ' . $amount($metrics['overdue_balance'] ?? 0) . ' | '
+        . 'PAR: ' . number_format((float) ($metrics['par'] ?? 0), 2) . '% | '
+        . 'Total Clients: ' . (int) ($metrics['total_clients'] ?? 0) . ' | '
+        . 'Clients in Arrears: ' . (int) ($metrics['clients_in_arrears'] ?? 0) . ' | '
+        . 'Due Loans: KES ' . $amount($metrics['total_dues'] ?? 0)
+        . '</div>';
 }
 
 function getCurrentMonthInterestTotal($conn) {
@@ -946,14 +985,18 @@ function sendPaymentNotificationEmail($loan_id, $amount_paid, $conn) {
     $arrearsStatus = $overdueBalance <= 0 ? 'No overdue balance remains.' : 'Overdue balance remaining: KSH ' . number_format($overdueBalance, 2) . '.';
     $officerDisplay = !empty($details['loan_officer_name']) ? $details['loan_officer_name'] : $officerEmail;
 
-    $portfolioMetrics = getLoanOfficerPortfolioMetrics($officerEmail, $conn);
-    $totalLoanBook = number_format($portfolioMetrics['loan_book'] ?? 0, 2);
-    $totalArrears = number_format($portfolioMetrics['overdue_balance'] ?? 0, 2);
+    try {
+        $portfolioMetrics = getLoanOfficerPortfolioMetrics(trim($details['officer_email'] ?? ''), $conn);
+    } catch (RuntimeException $e) {
+        return "<div class='alert alert-warning text-center'>Payment saved but the officer notification was not sent because portfolio figures could not be calculated: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div>";
+    }
+    $totalDisbursedPrincipal = number_format(ceil($portfolioMetrics['total_disbursed_principal'] ?? 0));
+    $totalLoanBook = number_format(ceil($portfolioMetrics['loan_book'] ?? 0));
+    $performingBook = number_format(ceil($portfolioMetrics['performing_book'] ?? 0));
+    $totalArrears = number_format(ceil($portfolioMetrics['overdue_balance'] ?? 0));
     $totalClients = intval($portfolioMetrics['total_clients'] ?? 0);
     $clientsInArrears = intval($portfolioMetrics['clients_in_arrears'] ?? 0);
-    $totalDues = number_format($portfolioMetrics['total_dues'] ?? 0, 2);
-    $todayDuesValue = getLoanOfficerTodayDues($officerEmail, $conn);
-    $todayDues = number_format($todayDuesValue, 2);
+    $todayDues = number_format(ceil($portfolioMetrics['total_dues'] ?? 0));
     $parPercentage = number_format($portfolioMetrics['par'] ?? 0, 2);
 
         $subject = 'Payment Received for ' . $details['borrower_name'];
@@ -964,7 +1007,9 @@ function sendPaymentNotificationEmail($loan_id, $amount_paid, $conn) {
               . '<p><strong>Outstanding balance:</strong> KSH ' . number_format($outstandingBalance, 2) . '</p>'
               . '<p><strong>Arrears status:</strong> ' . $arrearsStatus . '</p>'
               . '<hr />'
+              . '<p><strong>Total disbursed loans:</strong> KSH ' . $totalDisbursedPrincipal . '</p>'
               . '<p><strong>Total loan book:</strong> KSH ' . $totalLoanBook . '</p>'
+              . '<p><strong>Performing book:</strong> KSH ' . $performingBook . '</p>'
               . '<p><strong>Total arrears (overdue):</strong> KSH ' . $totalArrears . '</p>'
               . '<p><strong>Total clients:</strong> ' . $totalClients . '</p>'
               . '<p><strong>Clients in arrears:</strong> ' . $clientsInArrears . '</p>'
@@ -1104,7 +1149,6 @@ function sendPaymentRecordToClient($loan_id, $amount_paid, $conn) {
         $totalBalance = number_format(max(0, (float)($loanTerms['total_amount'] ?? 0) - $totalPaidAmount), 2);
         $installmentAmount = ($numRepay > 0) ? number_format((float)($loanTerms['total_amount'] ?? 0) / $numRepay, 2) : '';
 
-        // Fetch the assigned loan officer's portfolio metrics for footer
         $officerInfo = getLoanNotificationDetails($loan_id, $conn);
         $officerEmail = trim($officerInfo['officer_email'] ?? '');
         $portfolioMetrics = getLoanOfficerPortfolioMetrics($officerEmail, $conn);
@@ -1216,6 +1260,11 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
     if (empty($officerEmail) || !filter_var($officerEmail, FILTER_VALIDATE_EMAIL)) {
         $officerEmail = $senderEmail;
     }
+    try {
+        $portfolioMetrics = getLoanOfficerPortfolioMetrics(trim($details['officer_email'] ?? ''), $conn);
+    } catch (RuntimeException $e) {
+        return "<div class='alert alert-warning text-center'>Payment saved but the staff payment record was not sent because portfolio figures could not be calculated: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</div>";
+    }
 
     $summary = getLoanBalanceSummary($loan_id, $conn);
     $outstanding = number_format($summary['outstanding_balance'] ?? 0, 2);
@@ -1282,15 +1331,6 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
         $totalBalance = number_format(max(0, (float)($loanTerms['total_amount'] ?? 0) - $totalPaidAmount), 2);
         $installmentAmount = ($numRepay > 0) ? number_format((float)($loanTerms['total_amount'] ?? 0) / $numRepay, 2) : '';
 
-        // Fetch the assigned loan officer's portfolio metrics for footer
-        $officerDetails = getLoanNotificationDetails($loan_id, $conn);
-        $officerEmail = trim($officerDetails['officer_email'] ?? '');
-        $portfolioMetrics = getLoanOfficerPortfolioMetrics($officerEmail, $conn);
-        $lb = number_format($portfolioMetrics['loan_book'] ?? 0, 2);
-        $par = number_format($portfolioMetrics['par'] ?? 0, 2);
-        $noc = intval($portfolioMetrics['total_clients'] ?? 0);
-        $nocA = intval($portfolioMetrics['clients_in_arrears'] ?? 0);
-
         $body .= '<div style="margin-top:18px;">';
         $body .= '<h4 style="margin:0 0 8px;font-size:16px;color:#0f172a;">Loan Terms</h4>';
         $body .= '<table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;">';
@@ -1326,7 +1366,6 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
             $body .= '</div>';
         }
 
-        $body .= '<div style="margin-top:12px;padding:8px 10px;background:#f0f4f8;border:1px solid #e2e8f0;border-radius:8px;font-style:italic;font-size:13px;color:#475569;">LB: KES ' . $lb . ' | PAR: ' . $par . '% | NoC: ' . $noc . ' | NoC-A: ' . $nocA . '</div>';
     }
 
     if (!empty($payments)) {
@@ -1344,7 +1383,7 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
     }
 
     if (empty($footerMetricsAppended)) {
-        $body .= '<div style="margin-top:12px;padding:8px 10px;background:#f0f4f8;border:1px solid #e2e8f0;border-radius:8px;font-style:italic;font-size:13px;color:#475569;">LB: KES ' . $lb . ' | PAR: ' . $par . '% | NoC: ' . $noc . ' | NoC-A: ' . $nocA . '</div>';
+        $body .= renderLoanOfficerPortfolioFooter($portfolioMetrics);
         $footerMetricsAppended = true;
     }
     $body .= '</td></tr></table></td></tr></table></body></html>';

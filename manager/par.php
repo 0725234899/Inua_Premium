@@ -1,5 +1,6 @@
 <?php
 include 'db.php';
+include '../includes/functions.php';
 
 $conn->query("CREATE TABLE IF NOT EXISTS penalty_actions (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -108,6 +109,24 @@ function findFeeColumn($conn, $candidates = []) {
         }
     }
     return null;
+}
+
+function getOfficerDashboardMetric($conn, $sql, $officerId, $column) {
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new RuntimeException('Unable to prepare manager dashboard metric query: ' . $conn->error);
+    }
+
+    $stmt->bind_param('i', $officerId);
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
+        $stmt->close();
+        throw new RuntimeException('Unable to load manager dashboard metric: ' . $error);
+    }
+
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return $row[$column] ?? 0;
 }
 
 $reportScope = isset($_GET['report_scope']) ? $_GET['report_scope'] : 'all';
@@ -250,15 +269,69 @@ foreach ($officerOptions as $officer) {
             $fundedCustomers++;
         }
 
-        $borrowerOverdue = getBorrowerOverdue($conn, $borrowerId, $periodStart, $periodEnd);
-        if ($borrowerOverdue > 0 && $borrowerHasActiveBalance) {
-            $customersInArrears++;
+        if (!empty($periodStart) && !empty($periodEnd)) {
+            $borrowerOverdue = getBorrowerOverdue($conn, $borrowerId, $periodStart, $periodEnd);
+            if ($borrowerOverdue > 0 && $borrowerHasActiveBalance) {
+                $customersInArrears++;
+            }
+            $arrearsValue += $borrowerOverdue;
         }
-
-        $arrearsValue += $borrowerOverdue;
     }
 
-    $performingBook = max(0.0, $loanBook - $arrearsValue);
+    if (empty($periodStart) || empty($periodEnd)) {
+        $officerId = (int) $officer['id'];
+        $overdueSummary = getOverdueRepaymentSummary($conn, ['officer_id' => $officerId]);
+        $arrearsValue = (float) $overdueSummary['total_overdue'];
+        $customersInArrears = (int) $overdueSummary['total_overdue_count'];
+
+        $totalOfficerLoans = getOfficerDashboardMetric(
+            $conn,
+            "SELECT CEIL(COALESCE(SUM(loan_applications.total_amount), 0)) AS total_loans
+             FROM loan_applications
+             LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+             LEFT JOIN users ON borrowers.loan_officer = users.email
+             WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
+            $officerId,
+            'total_loans'
+        );
+        $totalOfficerPaid = getOfficerDashboardMetric(
+            $conn,
+            "SELECT CEIL(SUM(repayments.paid + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0))) AS total_paid
+             FROM repayments
+             INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id
+             LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+             LEFT JOIN users ON borrowers.loan_officer = users.email
+             WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
+            $officerId,
+            'total_paid'
+        );
+        $customers = (int) getOfficerDashboardMetric(
+            $conn,
+            "SELECT COUNT(*) AS total_clients
+             FROM (
+                 SELECT borrowers.id
+                 FROM borrowers
+                 LEFT JOIN loan_applications ON borrowers.id = loan_applications.borrower
+                 LEFT JOIN repayments ON loan_applications.id = repayments.loan_id
+                 LEFT JOIN users ON borrowers.loan_officer = users.email
+                 WHERE loan_applications.loan_status = 'approved' AND users.id = ?
+                 GROUP BY borrowers.id
+                 HAVING SUM(COALESCE(repayments.amount - repayments.paid, 0))
+                     - COALESCE((SELECT SUM(pa.amount)
+                                 FROM penalty_actions pa
+                                 INNER JOIN loan_applications pla ON pla.id = pa.loan_id
+                                 WHERE pla.borrower = borrowers.id), 0) > 0
+             ) AS clients_with_balance",
+            $officerId,
+            'total_clients'
+        );
+
+        $performingBook = max(0.0, (float) $totalOfficerLoans - $arrearsValue - (float) $totalOfficerPaid);
+        $loanBook = $performingBook + $arrearsValue;
+    } else {
+        $performingBook = max(0.0, $loanBook - $arrearsValue);
+    }
+
     $parPercentage = $loanBook > 0 ? ($arrearsValue / $loanBook) * 100 : 0;
     $customersInArrearsPercentage = $customers > 0 ? ($customersInArrears / $customers) * 100 : 0;
 
