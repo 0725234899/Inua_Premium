@@ -104,6 +104,103 @@ function fetch_arrears_report_data($conn, $selected_officer = 'all', $selected_d
     ]);
 }
 
+function markLoansPastMaturity($conn, $rows) {
+    $loanIds = array_values(array_unique(array_filter(array_map(
+        function ($row) {
+            return (int) ($row['loan_id'] ?? 0);
+        },
+        $rows
+    ))));
+    if (!$loanIds) {
+        return $rows;
+    }
+
+    $interestCalculationColumn = $conn->query(
+        "SELECT COUNT(*) AS column_count
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = 'loan_applications'
+           AND COLUMN_NAME = 'interest_calculation'"
+    );
+    if (!$interestCalculationColumn) {
+        throw new RuntimeException('Unable to check loan interest calculation settings: ' . $conn->error);
+    }
+    $hasInterestCalculation = (int) $interestCalculationColumn->fetch_assoc()['column_count'] > 0;
+    $interestCalculationSelect = $hasInterestCalculation
+        ? 'la.interest_calculation'
+        : "''";
+
+    $placeholders = implode(',', array_fill(0, count($loanIds), '?'));
+    $sql = "SELECT la.id, la.projected_maturity_date, latest.latest_repayment_date,
+                   la.loan_release_date, la.loan_duration, la.loan_duration_unit,
+                   la.principal, la.loan_interest, {$interestCalculationSelect} AS interest_calculation,
+                   la.repayment_cycle, la.number_of_repayments
+            FROM loan_applications la
+            LEFT JOIN (
+                SELECT loan_id, MAX(repayment_date) AS latest_repayment_date
+                FROM repayments
+                GROUP BY loan_id
+            ) latest ON latest.loan_id = la.id
+            WHERE la.id IN ($placeholders)";
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        throw new RuntimeException('Unable to prepare loan maturity lookup: ' . $conn->error);
+    }
+
+    $types = str_repeat('i', count($loanIds));
+    $stmt->bind_param($types, ...$loanIds);
+    if (!$stmt->execute()) {
+        $error = $stmt->error;
+        $stmt->close();
+        throw new RuntimeException('Unable to load loan maturity dates: ' . $error);
+    }
+
+    $maturityByLoan = [];
+    $result = $stmt->get_result();
+    $today = date('Y-m-d');
+    while ($loan = $result->fetch_assoc()) {
+        $maturityDate = $loan['projected_maturity_date'] ?: $loan['latest_repayment_date'];
+        if (empty($maturityDate)) {
+            $projectedMaturityDate = get_projected_maturity_date_for_loan($loan);
+            $maturityDate = $projectedMaturityDate ? $projectedMaturityDate->format('Y-m-d') : null;
+        }
+        $maturityMonthDays = !empty($maturityDate)
+            ? (int) (new DateTime($maturityDate))->format('t')
+            : 0;
+        $loanId = (int) $loan['id'];
+        $maturityByLoan[$loanId] = [
+            'past_maturity' => !empty($maturityDate) && $maturityDate < $today,
+            'principal' => (float) ($loan['principal'] ?? 0),
+            'rate' => (float) ($loan['loan_interest'] ?? 0),
+            'interest_calculation' => strtolower(trim((string) ($loan['interest_calculation'] ?? ''))),
+            'maturity_month_days' => $maturityMonthDays,
+        ];
+    }
+    $stmt->close();
+
+    foreach ($rows as &$row) {
+        $loanMetrics = $maturityByLoan[(int) ($row['loan_id'] ?? 0)] ?? null;
+        $row['past_maturity'] = $loanMetrics['past_maturity'] ?? false;
+        $daysInArrears = (int) ($row['days_in_arrears'] ?? 0);
+        $monthlyCalculation = in_array(
+            $loanMetrics['interest_calculation'] ?? '',
+            ['month', 'months', 'monthly'],
+            true
+        );
+        $ratePeriodDays = $monthlyCalculation
+            ? (int) ($loanMetrics['maturity_month_days'] ?? 0)
+            : 7;
+        $row['penalty_provision'] = !empty($row['past_maturity']) && $ratePeriodDays > 0
+            ? (($loanMetrics['rate'] / 100) / $ratePeriodDays)
+                * $daysInArrears
+                * $loanMetrics['principal']
+            : 0;
+    }
+    unset($row);
+
+    return $rows;
+}
+
 function generate_arrears_pdf($rows, $total_overdue, $total_overdue_count, $loan_officer_label, $day_label) {
     $pdf = new TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
     $pdf->SetCreator('Inua Premium Services');
@@ -297,7 +394,7 @@ $result_officers->data_seek(0);
 // Get selected loan officer (if any)
 $selected_officer = isset($_GET['officer_email']) ? $_GET['officer_email'] : 'all';
 $arrears_report = fetch_arrears_report_data($conn, $selected_officer, $selected_day, $selected_area);
-$arrears_rows = $arrears_report['rows'];
+$arrears_rows = markLoansPastMaturity($conn, $arrears_report['rows']);
 $total_overdue = $arrears_report['total_overdue'];
 $total_overdue_count = $arrears_report['total_overdue_count'];
 
@@ -475,6 +572,7 @@ if ((PHP_SAPI === 'cli' && isset($argv[1]) && $argv[1] === 'auto') || (isset($_G
         .table th { background: #edf2f3; border-bottom: 2px solid var(--teal); color: #425460; font-size: .72rem; letter-spacing: .08em; padding: 14px 12px; text-transform: uppercase; white-space: nowrap; }
         .table td { border-color: #e6ecef; padding: 15px 12px; vertical-align: middle; }
         .table tbody tr:hover { background: #f7faf9; }
+        .days-in-arrears-highlight { background-color: #fee2e2 !important; color: #b91c1c; font-weight: 700; }
         @media (max-width: 1199px) { #sidebarWrapper { position: fixed; } }
         @media (max-width: 768px) { .main { margin-left: 0; padding: 20px 12px 40px; } .report-shell { padding: 16px 12px; } .report-header { align-items: flex-start; flex-direction: column; gap: 14px; margin: -16px -12px 16px; padding: 20px; } }
         @media (max-width: 520px) { .site-letterhead { padding: 0 12px; } .site-letterhead-brand { font-size: 18px; } .site-letterhead-brand img { height: 32px; } .site-letterhead-logout { font-size: 15px; } }
@@ -591,7 +689,12 @@ if ((PHP_SAPI === 'cli' && isset($argv[1]) && $argv[1] === 'auto') || (isset($_G
                             <?php endif; ?>
                         </td>
                         <td><?= htmlspecialchars($row['phone_number']); ?></td>
-                        <td><?= (int) $row['days_in_arrears']; ?> days</td>
+                        <td class="<?= !empty($row['past_maturity']) ? 'days-in-arrears-highlight' : ''; ?>">
+                            <?= (int) ($row['days_in_arrears'] ?? 0); ?> days
+                            <?php if (!empty($row['past_maturity'])): ?>
+                                (KSH <?= number_format((float) ($row['penalty_provision'] ?? 0), 2); ?>)
+                            <?php endif; ?>
+                        </td>
                         <td class="text-end">KSH <?= number_format($row['outstanding_loan_balance'], 2); ?></td>
                         <td class="text-end">KSH <?= number_format($row['total_overdue'], 2); ?></td>
                     </tr>
