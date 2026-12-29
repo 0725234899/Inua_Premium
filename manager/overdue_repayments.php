@@ -115,25 +115,10 @@ function markLoansPastMaturity($conn, $rows) {
         return $rows;
     }
 
-    $interestCalculationColumn = $conn->query(
-        "SELECT COUNT(*) AS column_count
-         FROM INFORMATION_SCHEMA.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME = 'loan_applications'
-           AND COLUMN_NAME = 'interest_calculation'"
-    );
-    if (!$interestCalculationColumn) {
-        throw new RuntimeException('Unable to check loan interest calculation settings: ' . $conn->error);
-    }
-    $hasInterestCalculation = (int) $interestCalculationColumn->fetch_assoc()['column_count'] > 0;
-    $interestCalculationSelect = $hasInterestCalculation
-        ? 'la.interest_calculation'
-        : "''";
-
     $placeholders = implode(',', array_fill(0, count($loanIds), '?'));
     $sql = "SELECT la.id, la.projected_maturity_date, latest.latest_repayment_date,
                    la.loan_release_date, la.loan_duration, la.loan_duration_unit,
-                   la.principal, la.loan_interest, {$interestCalculationSelect} AS interest_calculation,
+                   la.principal, la.loan_interest,
                    la.repayment_cycle, la.number_of_repayments
             FROM loan_applications la
             LEFT JOIN (
@@ -164,16 +149,12 @@ function markLoansPastMaturity($conn, $rows) {
             $projectedMaturityDate = get_projected_maturity_date_for_loan($loan);
             $maturityDate = $projectedMaturityDate ? $projectedMaturityDate->format('Y-m-d') : null;
         }
-        $maturityMonthDays = !empty($maturityDate)
-            ? (int) (new DateTime($maturityDate))->format('t')
-            : 0;
         $loanId = (int) $loan['id'];
         $maturityByLoan[$loanId] = [
             'past_maturity' => !empty($maturityDate) && $maturityDate < $today,
             'principal' => (float) ($loan['principal'] ?? 0),
             'rate' => (float) ($loan['loan_interest'] ?? 0),
-            'interest_calculation' => strtolower(trim((string) ($loan['interest_calculation'] ?? ''))),
-            'maturity_month_days' => $maturityMonthDays,
+            'duration_unit' => strtolower(trim((string) ($loan['loan_duration_unit'] ?? 'months'))),
         ];
     }
     $stmt->close();
@@ -182,18 +163,20 @@ function markLoansPastMaturity($conn, $rows) {
         $loanMetrics = $maturityByLoan[(int) ($row['loan_id'] ?? 0)] ?? null;
         $row['past_maturity'] = $loanMetrics['past_maturity'] ?? false;
         $daysInArrears = (int) ($row['days_in_arrears'] ?? 0);
-        $monthlyCalculation = in_array(
-            $loanMetrics['interest_calculation'] ?? '',
-            ['month', 'months', 'monthly'],
-            true
-        );
-        $ratePeriodDays = $monthlyCalculation
-            ? (int) ($loanMetrics['maturity_month_days'] ?? 0)
-            : 7;
-        $row['penalty_provision'] = !empty($row['past_maturity']) && $ratePeriodDays > 0
-            ? (($loanMetrics['rate'] / 100) / $ratePeriodDays)
+        $durationUnitDays = [
+            'day' => 1,
+            'days' => 1,
+            'week' => 7,
+            'weeks' => 7,
+            'month' => 30,
+            'months' => 30,
+            'year' => 365,
+            'years' => 365,
+        ][$loanMetrics['duration_unit'] ?? 'months'] ?? 30;
+        $row['penalty_provision'] = !empty($row['past_maturity'])
+            ? max(0, (($loanMetrics['rate'] / 100) / $durationUnitDays)
                 * $daysInArrears
-                * $loanMetrics['principal']
+                * $loanMetrics['principal'])
             : 0;
     }
     unset($row);

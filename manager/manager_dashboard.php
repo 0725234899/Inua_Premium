@@ -83,21 +83,48 @@ if ($selected_area !== 'all') {
     $overdueFilters['area_id'] = (int) $selected_area;
 }
 $overdue_summary = getOverdueRepaymentSummary($conn, $overdueFilters);
-$total_arrears = $overdue_summary['total_overdue'];
 
-
-// Fetch total paid amount for approved loans
-$sql_total_paid = "SELECT CEIL(SUM(repayments.paid + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0))) AS total_paid
-                   FROM repayments
-                   INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id 
-                   LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
-                   LEFT JOIN users ON borrowers.loan_officer = users.email
-                   WHERE loan_applications.loan_status = 'approved'
-                   $filter_sql";
-$stmt_total_paid = $conn->prepare($sql_total_paid);
-bindDynamicParams($stmt_total_paid, $filter_params);
-$stmt_total_paid->execute();
-$total_paid_amount = $stmt_total_paid->get_result()->fetch_assoc()['total_paid'] ?? 0;
+// Keep dashboard portfolio balances consistent with manager/performingBook.php.
+$sql_portfolio_balances = "SELECT
+    COALESCE(SUM(GREATEST(
+        loan_applications.total_amount
+        - COALESCE(repayment_totals.total_paid, 0)
+        - COALESCE(penalty_totals.total_penalty, 0),
+        0
+    )), 0) AS total_outstanding_loan_balance,
+    COALESCE(SUM(GREATEST(
+        COALESCE(repayment_totals.overdue_amount, 0)
+        - COALESCE(penalty_totals.total_penalty, 0),
+        0
+    )), 0) AS total_arrears
+FROM loan_applications
+LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+LEFT JOIN users ON borrowers.loan_officer = users.email
+LEFT JOIN (
+    SELECT
+        loan_id,
+        SUM(paid) AS total_paid,
+        SUM(CASE
+            WHEN repayment_date < CURDATE()
+            THEN GREATEST(COALESCE(amount, 0) - COALESCE(paid, 0), 0)
+            ELSE 0
+        END) AS overdue_amount
+    FROM repayments
+    GROUP BY loan_id
+) repayment_totals ON repayment_totals.loan_id = loan_applications.id
+LEFT JOIN (
+    SELECT loan_id, SUM(amount) AS total_penalty
+    FROM penalty_actions
+    GROUP BY loan_id
+) penalty_totals ON penalty_totals.loan_id = loan_applications.id
+WHERE loan_applications.loan_status = 'approved'
+$filter_sql";
+$stmt_portfolio_balances = $conn->prepare($sql_portfolio_balances);
+bindDynamicParams($stmt_portfolio_balances, $filter_params);
+$stmt_portfolio_balances->execute();
+$portfolio_balances = $stmt_portfolio_balances->get_result()->fetch_assoc();
+$total_outstanding_loan_balance = (float) ($portfolio_balances['total_outstanding_loan_balance'] ?? 0);
+$total_arrears = (float) ($portfolio_balances['total_arrears'] ?? 0);
 
 // Fetch total interest and combined fee totals for approved loans
 $sql_total_interest = "SELECT CEIL(COALESCE(SUM(total_amount - principal), 0)) AS total_interest
@@ -134,18 +161,6 @@ $stmt_daily_inflows = $conn->prepare($sql_daily_inflows);
 bindDynamicParams($stmt_daily_inflows, $filter_params);
 $stmt_daily_inflows->execute();
 $daily_inflows = $stmt_daily_inflows->get_result()->fetch_assoc()['daily_inflows'] ?? 0;
-
-// Fetch total disbursed loans (including interest)
-$sql_total_loans = "SELECT CEIL(SUM(loan_applications.total_amount)) AS total_loans 
-                    FROM loan_applications 
-                    LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
-                    LEFT JOIN users ON borrowers.loan_officer = users.email
-                    WHERE loan_applications.loan_status = 'approved'
-                    $filter_sql";
-$stmt_total_loans = $conn->prepare($sql_total_loans);
-bindDynamicParams($stmt_total_loans, $filter_params);
-$stmt_total_loans->execute();
-$total_loan_amount = $stmt_total_loans->get_result()->fetch_assoc()['total_loans'] ?? 0;
 
 $sql_total_principal = "SELECT CEIL(COALESCE(SUM(loan_applications.principal), 0)) AS total_principal
                         FROM loan_applications
@@ -215,8 +230,8 @@ bindDynamicParams($stmt_total_expenses, $filter_params);
 $stmt_total_expenses->execute();
 $total_expenses_amount = $stmt_total_expenses->get_result()->fetch_assoc()['total_expenses'] ?? 0;
 
-// Calculate Performing Book
-$performing_book = max(0, $total_loan_amount - $total_arrears - $total_paid_amount);
+// Remaining loan book excluding overdue amounts.
+$performing_book = max(0, $total_outstanding_loan_balance - $total_arrears);
 
 // Calculate Loan Book
 $loan_book = $performing_book + $total_arrears;

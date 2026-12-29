@@ -606,6 +606,7 @@ $sql_loan = "SELECT
                 loan_applications.loan_release_date,
                 loan_applications.loan_duration,
                 loan_applications.loan_duration_unit,
+                loan_applications.loan_interest,
                 loan_applications.repayment_cycle,
                 loan_applications.number_of_repayments,
                 loan_applications.total_amount,
@@ -631,6 +632,7 @@ $sql_loan = "SELECT
                 loan_applications.loan_product, loan_applications.principal, loan_applications.loan_release_date,
                 loan_applications.loan_duration,
                 loan_applications.loan_duration_unit,
+                loan_applications.loan_interest,
                 loan_applications.repayment_cycle, loan_applications.number_of_repayments,
                 loan_applications.total_amount, users.name";
 
@@ -842,6 +844,14 @@ $daysAfterProjectedMaturity = calculateDaysOverdueAfterMaturity(
     $repayment_rows,
     (float) ($totalDue ?? 0)
 );
+$durationUnitDays = [
+    'days' => 1,
+    'weeks' => 7,
+    'months' => 30,
+    'years' => 365,
+][normalizeDurationUnit($loan['loan_duration_unit'] ?? 'months')];
+$dailyPenaltyRate = ((float) ($loan['loan_interest'] ?? 0) / 100) / $durationUnitDays;
+$accruedPenalty = max(0, $dailyPenaltyRate * $daysAfterProjectedMaturity * (float) ($loan['principal_amount'] ?? 0));
 
 $email_message = '';
 $email_status = '';
@@ -1050,7 +1060,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
                         <p class="mb-1"><strong>Projected Maturity Date:</strong> <?php echo $projectedMaturityDate ? $projectedMaturityDate->format('d/m/Y') : 'N/A'; ?></p>
                         <p class="mb-1"><strong>Overpayments:</strong> <?php echo number_format($overpayments, 2); ?> KES</p>
                         <p class="mb-1"><strong>Days in Arrears:</strong> <?php echo (int) $daysInArrears; ?></p>
-                        <p class="mb-1"><strong>Days Overdue:</strong> <?php echo (int) $daysAfterProjectedMaturity; ?></p>
+                        <p class="mb-1"><strong>Days Overdue:</strong> <?php echo (int) $daysAfterProjectedMaturity; ?> (Accrued penalty: <?php echo number_format($accruedPenalty, 2); ?> KES)</p>
                     </div>
                 </div>
             </div>
