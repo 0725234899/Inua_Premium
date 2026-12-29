@@ -450,17 +450,45 @@ $conn->query("CREATE TABLE IF NOT EXISTS penalty_actions (
 $overdue_summary = getOverdueRepaymentSummary($conn);
 $total_overdue_amount = $overdue_summary['total_overdue'];
 
-// Fetch total paid amount for approved loans
-$sql_total_paid = "SELECT CEIL(SUM(repayments.paid + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0))) AS total_paid
-                   FROM repayments 
-                   INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id 
-                   WHERE loan_applications.loan_status = 'approved'";
-$stmt_total_paid = $conn->prepare($sql_total_paid);
-$stmt_total_paid->execute();
-$total_paid_amount = $stmt_total_paid->get_result()->fetch_assoc()['total_paid'] ?? 0;
-
-// Calculate total arrears (overdue repayments)
-$total_arrears = $total_overdue_amount;
+// Keep portfolio balances consistent with manager/performingBook.php.
+$sql_portfolio_balances = "SELECT
+    COALESCE(SUM(GREATEST(
+        loan_applications.total_amount
+        - COALESCE(repayment_totals.total_paid, 0)
+        - COALESCE(penalty_totals.total_penalty, 0),
+        0
+    )), 0) AS total_outstanding_loan_balance,
+    COALESCE(SUM(GREATEST(
+        COALESCE(repayment_totals.overdue_amount, 0)
+        - COALESCE(penalty_totals.total_penalty, 0),
+        0
+    )), 0) AS total_arrears
+FROM loan_applications
+LEFT JOIN (
+    SELECT
+        loan_id,
+        SUM(paid) AS total_paid,
+        SUM(CASE
+            WHEN repayment_date < CURDATE()
+            THEN GREATEST(COALESCE(amount, 0) - COALESCE(paid, 0), 0)
+            ELSE 0
+        END) AS overdue_amount
+    FROM repayments
+    GROUP BY loan_id
+) repayment_totals ON repayment_totals.loan_id = loan_applications.id
+LEFT JOIN (
+    SELECT loan_id, SUM(amount) AS total_penalty
+    FROM penalty_actions
+    GROUP BY loan_id
+) penalty_totals ON penalty_totals.loan_id = loan_applications.id
+WHERE loan_applications.loan_status = 'approved'";
+$portfolioBalancesResult = $conn->query($sql_portfolio_balances);
+if (!$portfolioBalancesResult) {
+    throw new RuntimeException('Unable to load portfolio balances: ' . $conn->error);
+}
+$portfolioBalances = $portfolioBalancesResult->fetch_assoc();
+$total_outstanding_loan_balance = (float) ($portfolioBalances['total_outstanding_loan_balance'] ?? 0);
+$total_arrears = (float) ($portfolioBalances['total_arrears'] ?? 0);
 
 // Fetch total interest and combined fee totals for approved loans
 $sql_total_interest = "SELECT CEIL(COALESCE(SUM(total_amount - principal), 0)) AS total_interest
@@ -544,8 +572,8 @@ $stmt_total_loans = $conn->prepare($sql_total_loans);
 $stmt_total_loans->execute();
 $total_loan_amount = $stmt_total_loans->get_result()->fetch_assoc()['total_loans'] ?? 0;
 
-// Calculate Performing Book
-$performing_book = max(0, $total_loan_amount - $total_arrears - $total_paid_amount);
+// Remaining loan book excluding overdue amounts.
+$performing_book = max(0, $total_outstanding_loan_balance - $total_arrears);
 
 // Calculate Loan Book
 $loan_book = $performing_book + $total_arrears;

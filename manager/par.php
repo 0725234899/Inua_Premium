@@ -53,31 +53,39 @@ function getBorrowerLoans($conn, $borrowerId, $startDate = null, $endDate = null
 }
 
 function getBorrowerOverdue($conn, $borrowerId, $startDate = null, $endDate = null) {
-    $sql = "SELECT GREATEST(
-            COALESCE(SUM(CASE
-                WHEN repayments.repayment_date < CURDATE() THEN COALESCE(repayments.amount, 0)
-                ELSE 0
-            END), 0)
-            - COALESCE(SUM(COALESCE(repayments.paid, 0)), 0)
-            - COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa INNER JOIN loan_applications pla ON pla.id = pa.loan_id WHERE pla.borrower = borrowers.id), 0),
-            0
-        ) AS total_overdue
-        FROM borrowers
-        LEFT JOIN loan_applications ON borrowers.id = loan_applications.borrower
-        LEFT JOIN repayments ON loan_applications.id = repayments.loan_id
-        WHERE borrowers.id = ? AND loan_applications.loan_status = 'approved'";
+    $sql = "SELECT COALESCE(SUM(GREATEST(
+                COALESCE(repayment_totals.overdue_amount, 0)
+                - COALESCE(penalty_totals.total_penalty, 0),
+                0
+            )), 0) AS total_overdue
+        FROM loan_applications la
+        LEFT JOIN (
+            SELECT
+                loan_id,
+                SUM(CASE
+                    WHEN repayment_date < CURDATE()
+                    THEN GREATEST(COALESCE(amount, 0) - COALESCE(paid, 0), 0)
+                    ELSE 0
+                END) AS overdue_amount
+            FROM repayments
+            GROUP BY loan_id
+        ) repayment_totals ON repayment_totals.loan_id = la.id
+        LEFT JOIN (
+            SELECT loan_id, SUM(amount) AS total_penalty
+            FROM penalty_actions
+            GROUP BY loan_id
+        ) penalty_totals ON penalty_totals.loan_id = la.id
+        WHERE la.borrower = ? AND la.loan_status = 'approved'";
 
     $params = [$borrowerId];
     $types = 'i';
 
     if (!empty($startDate) && !empty($endDate)) {
-        $sql .= " AND loan_applications.loan_release_date BETWEEN ? AND ?";
+        $sql .= " AND la.loan_release_date BETWEEN ? AND ?";
         $params[] = $startDate;
         $params[] = $endDate;
         $types .= 'ss';
     }
-
-    $sql .= " GROUP BY borrowers.id";
 
     $overdueStmt = $conn->prepare($sql);
     if (!$overdueStmt) {
@@ -281,29 +289,35 @@ foreach ($officerOptions as $officer) {
     if (empty($periodStart) || empty($periodEnd)) {
         $officerId = (int) $officer['id'];
         $overdueSummary = getOverdueRepaymentSummary($conn, ['officer_id' => $officerId]);
-        $arrearsValue = (float) $overdueSummary['total_overdue'];
         $customersInArrears = (int) $overdueSummary['total_overdue_count'];
 
-        $totalOfficerLoans = getOfficerDashboardMetric(
+        $arrearsValue = (float) getOfficerDashboardMetric(
             $conn,
-            "SELECT CEIL(COALESCE(SUM(loan_applications.total_amount), 0)) AS total_loans
+            "SELECT COALESCE(SUM(GREATEST(
+                    COALESCE(repayment_totals.overdue_amount, 0)
+                    - COALESCE(penalty_totals.total_penalty, 0),
+                    0
+                )), 0) AS total_arrears
              FROM loan_applications
              LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
              LEFT JOIN users ON borrowers.loan_officer = users.email
+             LEFT JOIN (
+                 SELECT loan_id, SUM(CASE
+                     WHEN repayment_date < CURDATE()
+                     THEN GREATEST(COALESCE(amount, 0) - COALESCE(paid, 0), 0)
+                     ELSE 0
+                 END) AS overdue_amount
+                 FROM repayments
+                 GROUP BY loan_id
+             ) repayment_totals ON repayment_totals.loan_id = loan_applications.id
+             LEFT JOIN (
+                 SELECT loan_id, SUM(amount) AS total_penalty
+                 FROM penalty_actions
+                 GROUP BY loan_id
+             ) penalty_totals ON penalty_totals.loan_id = loan_applications.id
              WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
             $officerId,
-            'total_loans'
-        );
-        $totalOfficerPaid = getOfficerDashboardMetric(
-            $conn,
-            "SELECT CEIL(SUM(repayments.paid + COALESCE((SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0))) AS total_paid
-             FROM repayments
-             INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id
-             LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
-             LEFT JOIN users ON borrowers.loan_officer = users.email
-             WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
-            $officerId,
-            'total_paid'
+            'total_arrears'
         );
         $customers = (int) getOfficerDashboardMetric(
             $conn,
@@ -326,8 +340,7 @@ foreach ($officerOptions as $officer) {
             'total_clients'
         );
 
-        $performingBook = max(0.0, (float) $totalOfficerLoans - $arrearsValue - (float) $totalOfficerPaid);
-        $loanBook = $performingBook + $arrearsValue;
+        $performingBook = max(0.0, $loanBook - $arrearsValue);
     } else {
         $performingBook = max(0.0, $loanBook - $arrearsValue);
     }

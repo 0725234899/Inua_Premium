@@ -815,7 +815,6 @@ function getLoanOfficerPortfolioMetrics($officerEmail, $conn) {
     $officerId = (int) $officerRow['id'];
 
     $loanTotals = $conn->prepare("SELECT
-            CEIL(COALESCE(SUM(loan_applications.total_amount), 0)) AS total_loans,
             CEIL(COALESCE(SUM(loan_applications.principal), 0)) AS total_principal
         FROM loan_applications
         LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
@@ -833,21 +832,53 @@ function getLoanOfficerPortfolioMetrics($officerEmail, $conn) {
     $loanTotalsRow = $loanTotals->get_result()->fetch_assoc();
     $loanTotals->close();
 
-    $totalPaid = (float) getLoanOfficerMetric(
-        $conn,
-        "SELECT CEIL(SUM(repayments.paid + COALESCE(
-                    (SELECT SUM(pa.amount) FROM penalty_actions pa WHERE pa.loan_id = loan_applications.id), 0
-                ))) AS total_paid
-         FROM repayments
-         INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id
-         LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
-         LEFT JOIN users ON borrowers.loan_officer = users.email
-         WHERE loan_applications.loan_status = 'approved' AND users.id = ?",
-        $officerId,
-        'total_paid'
-    );
+    $portfolioBalancesStmt = $conn->prepare("SELECT
+            COALESCE(SUM(GREATEST(
+                loan_applications.total_amount
+                - COALESCE(repayment_totals.total_paid, 0)
+                - COALESCE(penalty_totals.total_penalty, 0),
+                0
+            )), 0) AS total_outstanding_loan_balance,
+            COALESCE(SUM(GREATEST(
+                COALESCE(repayment_totals.overdue_amount, 0)
+                - COALESCE(penalty_totals.total_penalty, 0),
+                0
+            )), 0) AS total_arrears
+        FROM loan_applications
+        LEFT JOIN borrowers ON loan_applications.borrower = borrowers.id
+        LEFT JOIN users ON borrowers.loan_officer = users.email
+        LEFT JOIN (
+            SELECT
+                loan_id,
+                SUM(paid) AS total_paid,
+                SUM(CASE
+                    WHEN repayment_date < CURDATE()
+                    THEN GREATEST(COALESCE(amount, 0) - COALESCE(paid, 0), 0)
+                    ELSE 0
+                END) AS overdue_amount
+            FROM repayments
+            GROUP BY loan_id
+        ) repayment_totals ON repayment_totals.loan_id = loan_applications.id
+        LEFT JOIN (
+            SELECT loan_id, SUM(amount) AS total_penalty
+            FROM penalty_actions
+            GROUP BY loan_id
+        ) penalty_totals ON penalty_totals.loan_id = loan_applications.id
+        WHERE loan_applications.loan_status = 'approved' AND users.id = ?");
+    if (!$portfolioBalancesStmt) {
+        throw new RuntimeException('Unable to prepare loan officer portfolio balance query: ' . $conn->error);
+    }
+    $portfolioBalancesStmt->bind_param('i', $officerId);
+    if (!$portfolioBalancesStmt->execute()) {
+        $error = $portfolioBalancesStmt->error;
+        $portfolioBalancesStmt->close();
+        throw new RuntimeException('Unable to load loan officer portfolio balances: ' . $error);
+    }
+    $portfolioBalances = $portfolioBalancesStmt->get_result()->fetch_assoc();
+    $portfolioBalancesStmt->close();
+
     $overdueSummary = getOverdueRepaymentSummary($conn, ['officer_id' => $officerId]);
-    $overdueBalance = (float) $overdueSummary['total_overdue'];
+    $overdueBalance = (float) ($portfolioBalances['total_arrears'] ?? 0);
     $totalClients = (int) getLoanOfficerMetric(
         $conn,
         "SELECT COUNT(*) AS total_clients
@@ -868,8 +899,8 @@ function getLoanOfficerPortfolioMetrics($officerEmail, $conn) {
         $officerId,
         'total_clients'
     );
-    $totalLoanAmount = (float) ($loanTotalsRow['total_loans'] ?? 0);
-    $performingBook = max(0, $totalLoanAmount - $overdueBalance - $totalPaid);
+    $totalOutstandingLoanBalance = (float) ($portfolioBalances['total_outstanding_loan_balance'] ?? 0);
+    $performingBook = max(0, $totalOutstandingLoanBalance - $overdueBalance);
     $loanBook = $performingBook + $overdueBalance;
 
     return [
