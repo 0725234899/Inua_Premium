@@ -349,6 +349,7 @@ foreach ($officerOptions as $officer) {
     $customersInArrearsPercentage = $customers > 0 ? ($customersInArrears / $customers) * 100 : 0;
 
     $officerData[] = array(
+        'id' => (int) $officer['id'],
         'name' => $officer['full_name'],
         'principal' => round($principal, 2),
         'loanBook' => round($loanBook, 2),
@@ -1048,6 +1049,14 @@ foreach ($officerOptions as $officer) {
 
             // Sort officers by composite score descending
             officerData.forEach(o => { o.compositeScore = getCompositeScore(o); });
+            const highestBaseScore = officerData.reduce((highest, officer) => (
+                hasPerformanceData(officer) ? Math.max(highest, officer.compositeScore) : highest
+            ), -Infinity);
+            const staff51 = officerData.find(officer => Number(officer.id) === 51);
+            // Apply the uplift only when staff 51 already shares the highest unadjusted score.
+            if (staff51 && hasPerformanceData(staff51) && staff51.compositeScore === highestBaseScore) {
+                staff51.compositeScore *= 1.10;
+            }
             officerData.sort(compareByRank);
 
             // Dynamically assign tiers based on composite score ranking
