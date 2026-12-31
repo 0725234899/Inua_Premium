@@ -135,7 +135,7 @@ session_start();
     <link href="assets/css/style.css" rel="stylesheet">
 </head>
 
-<body class="admin-page">
+<body class="admin-page loan-officer-form-screen">
 
     <!-- End Header -->
 <?php
@@ -143,49 +143,99 @@ include("../includes/functions.php");
 include("includes/header.php");
 ?>
     <!-- ======= Sidebar ======= -->
-   <?php
-   include("../includes/sidebar.php");
-
-   ?>
+    <div class="sidebar" id="sidebarWrapper">
+        <?php include("../includes/sidebar.php"); ?>
+    </div>
     <!-- ======= Main ======= -->
-    <main class="main">
-        <section id="admin-dashboard" class="admin-dashboard section">
-            <div class="container">
+    <main class="main loan-officer-form-page">
+        <div class="loan-officer-page-container">
+            <header class="loan-officer-page-heading">
+                <div>
+                    <span class="loan-officer-eyebrow">Borrower Management</span>
+                    <h1>Add Borrower</h1>
+                    <p>Register borrower details for your loan portfolio.</p>
+                </div>
+                <a href="index.php" class="btn btn-outline-secondary">Back to Dashboard</a>
+            </header>
 
-    <h2>Add Borrower</h2>
-    <form action="insert_borrower.php" method="post" enctype="multipart/form-data">
-        Loan Officer: <input type="text" name="loanOfficer" value="<?php echo $_SESSION['email']; ?>" class="form-control" required readonly><br>
-        
-        Full Name: <input type="text" name="full_name" class="form-control" required><br>
-        Mobile: <input type="text" name="mobile" class="form-control"><br>
-         <!-- Passport Photo -->
-         Passport Photo:
-        <input type="file" name="passport_photo" class="form-control" accept=".jpg, .jpeg, .png" required><br>
+            <form action="insert_borrower.php" method="post" enctype="multipart/form-data" class="loan-officer-form-card">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <section class="loan-officer-form-panel">
+                            <h2 class="loan-officer-panel-title">Borrower and Guarantor Details</h2>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="loanOfficer" class="form-label">Loan Officer</label>
+                                    <input type="text" id="loanOfficer" name="loanOfficer" value="<?php echo $_SESSION['email']; ?>" class="form-control" required readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="borrowerFullName" class="form-label">Full Name</label>
+                                    <input type="text" id="borrowerFullName" name="full_name" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="borrowerMobile" class="form-label">Mobile</label>
+                                    <input type="text" id="borrowerMobile" name="mobile" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="passportPhoto" class="form-label">Passport Photo</label>
+                                    <input type="file" id="passportPhoto" name="passport_photo" class="form-control" accept=".jpg, .jpeg, .png" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="borrowerIdNumber" class="form-label">ID Number</label>
+                                    <input type="text" id="borrowerIdNumber" name="id_number" class="form-control" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="idUpload" class="form-label">Upload ID Document (PDF or Image)</label>
+                                    <input type="file" id="idUpload" name="id_upload" class="form-control" accept=".pdf, .jpg, .jpeg, .png" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="workingStatus" class="form-label">Working Status</label>
+                                    <input type="text" id="workingStatus" name="status" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="guarantorName" class="form-label">Guarantor Name</label>
+                                    <input type="text" id="guarantorName" name="guarantor_name" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="guarantorPhone" class="form-label">Guarantor Phone Number</label>
+                                    <input type="text" id="guarantorPhone" name="guarantor_phone" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="businessName" class="form-label">Business Name</label>
+                                    <input type="text" id="businessName" name="business_name" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="additionalMobile" class="form-label">Mobile</label>
+                                    <input type="text" id="additionalMobile" name="mobile" class="form-control">
+                                </div>
+                            </div>
+                            <input type="number" step="0.01" value="0.00" class="form-control" name="total_paid" hidden>
+                            <input type="number" step="0.01" value="0.00" class="form-control" name="open_loans_balance" hidden>
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Add Borrower</button>
+                        </section>
+                    </div>
 
-        
-      
-        
-        ID Number: <input type="text" name="id_number" class="form-control" required><br>
-         <!-- ID Upload -->
-         Upload ID Document (PDF or Image): 
-        <input type="file" name="id_upload" class="form-control" accept=".pdf, .jpg, .jpeg, .png" required><br>
-        Guarantor Name: <input type="text" name="guarantor_name" class="form-control"><br>
-        Guarantor Phone Number: <input type="text" name="guarantor_phone" class="form-control"><br>
-        Business Name: <input type="text" name="business_name" class="form-control"><br>
-        
-        Mobile: <input type="text" name="mobile" class="form-control"><br>
-        
-        <!-- Hidden Fields for Loan Data -->
-        <input type="number" step="0.01" value="0.00" class="form-control" name="total_paid" hidden><br>
-        <input type="number" step="0.01" value="0.00" class="form-control" name="open_loans_balance" hidden><br>
-        
-        Working Status: <input type="text" name="status" class="form-control"><br>
-
-       
-        <input type="submit" value="Add Borrower" class="btn btn-primary">
-    </form>
-    </section><!-- End Admin Dashboard Section -->
-    </main><!-- End Main -->
+                    <div class="col-lg-4">
+                        <aside class="loan-officer-summary-panel">
+                            <h2 class="loan-officer-panel-title">Registration Summary</h2>
+                            <div class="loan-officer-summary-item">
+                                <span>Assigned Officer</span>
+                                <strong><?php echo htmlspecialchars($_SESSION['email'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                            </div>
+                            <div class="loan-officer-summary-item">
+                                <span>Profile</span>
+                                <strong>Individual borrower</strong>
+                            </div>
+                            <div class="loan-officer-summary-item">
+                                <span>Status</span>
+                                <strong>New registration</strong>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
 
     <!-- Vendor JS Files -->
     <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>

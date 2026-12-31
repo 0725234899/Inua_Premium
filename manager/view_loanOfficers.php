@@ -89,7 +89,7 @@ $roles = getRoles();
     include("includes/header.php");
     include("../includes/sidebar.php");
     ?>
-    <main class="main">
+    <main class="main manager-polished-page">
         <section id="loan-officers" class="loan-officers section">
             <div class="container">
                 <h1>Staff</h1>

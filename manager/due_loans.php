@@ -709,7 +709,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['send_email']) || iss
 <div class="sidebar" id="sidebarWrapper">
     <?php include '../includes/sidebar.php'; ?>
 </div>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
 <div class="report-shell">
     <div class="report-header">
         <div class="d-flex align-items-center gap-2">

@@ -154,7 +154,7 @@ sort($regions, SORT_NATURAL | SORT_FLAG_CASE);
 <div class="sidebar" id="sidebarWrapper">
     <?php include '../includes/sidebar.php'; ?>
 </div>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
     <div class="header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center">
             <button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>

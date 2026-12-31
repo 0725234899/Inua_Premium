@@ -37,7 +37,7 @@ if (!isset($_SESSION['email']) || empty($_SESSION['email'])) {
                 <?php } ?>
                 
                 <li>
-                    <a href="../logout.php" class="nav-link text-white" style="font-size: 18px;">
+                    <a href="../logout.php" class="nav-link text-white" aria-label="Logout" style="font-size: 18px;">
                         <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
                 </li>
@@ -98,6 +98,26 @@ if (!isset($_SESSION['email']) || empty($_SESSION['email'])) {
                 mainContent.classList.toggle('sidebar-collapsed');
             }
         });
+
+        var mobileSidebarQuery = window.matchMedia('(max-width: 1199px)');
+        var shouldAutoCollapseSidebar = document.body.classList.contains('loan-officer-form-screen')
+            || document.body.classList.contains('loan-officer-repayment-screen');
+
+        if (shouldAutoCollapseSidebar) {
+            function syncSidebarMode() {
+                sidebar.classList.toggle('collapsed', mobileSidebarQuery.matches);
+                if (mainContent) {
+                    mainContent.classList.remove('sidebar-collapsed');
+                }
+            }
+
+            syncSidebarMode();
+            if (typeof mobileSidebarQuery.addEventListener === 'function') {
+                mobileSidebarQuery.addEventListener('change', syncSidebarMode);
+            } else {
+                mobileSidebarQuery.addListener(syncSidebarMode);
+            }
+        }
     });
 </script>
 

@@ -109,7 +109,7 @@ if ($officerResult) {
 </head>
 <body>
 <?php include 'includes/header.php'; ?>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
     <div class="container mt-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1 class="h3 mb-0">Active Advances</h1>

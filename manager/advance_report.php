@@ -63,8 +63,8 @@ $reportDate = date('d F Y');
 
 		.report-heading p { color: #c3d0d6; margin: 0; }
 		.report-meta { color: #e5c579; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
-		.report-actions { position: absolute; right: 34px; bottom: 27px; }
-		.report-actions button, .report-actions a { border: 1px solid #82939c; color: white; background: transparent; padding: 8px 14px; text-decoration: none; }
+		.report-actions { display: flex; flex-wrap: wrap; gap: 8px; position: absolute; right: 34px; bottom: 27px; }
+		.report-actions button, .report-actions a { align-items: center; border: 1px solid #82939c; border-radius: 8px; color: white; background: transparent; display: inline-flex; justify-content: center; min-height: 42px; padding: 8px 14px; text-decoration: none; }
 		.report-actions button:hover, .report-actions a:hover { background: var(--teal); border-color: var(--teal); }
 		.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; }
 		.metric { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--teal); padding: 18px 20px; }
@@ -74,7 +74,7 @@ $reportDate = date('d F Y');
 		.metric-label { color: var(--muted); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; }
 		.metric-value { display: block; font-family: Georgia, serif; font-size: 1.45rem; margin-top: 8px; }
 
-		.table-panel { background: var(--paper); border: 1px solid var(--line); }
+		.table-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 		.panel-heading { border-bottom: 1px solid var(--line); padding: 18px 22px; }
 		.panel-heading h2 { font-family: Georgia, serif; font-size: 1.25rem; margin: 0; }
 		.panel-heading span { color: var(--muted); font-size: .85rem; }

@@ -940,61 +940,232 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
     <style>
         body {
             font-family: 'Open Sans', sans-serif;
-            background-color: #f8f9fa;
-            color: #212529;
+            background: #f3f6fb;
+            color: #253247;
         }
-        .header {
-            background-color: #e84545;
-            color: #ffffff;
-            padding: 15px 0;
+        .repayment-header {
+            background: linear-gradient(120deg, #172b4d, #244a73);
+            border-bottom: 4px solid #e84545;
+            color: #fff;
+            padding: clamp(20px, 4vw, 34px) 16px;
             text-align: center;
         }
-        .header h1 {
-            font-size: 2rem;
+        .repayment-header h1 {
+            font-size: clamp(1.4rem, 4vw, 2rem);
             font-weight: 600;
+            letter-spacing: -.02em;
             margin: 0;
         }
-        .card {
-            border: none;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
+        .repayment-container {
+            margin: clamp(16px, 3vw, 32px) auto;
+            max-width: 1180px;
+            padding: 0;
+            width: calc(100% - 32px);
         }
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #e84545;
+        .page-toolbar,
+        .section-toolbar {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
         }
-        .table {
-            margin-top: 20px;
-            background-color: #ffffff;
+        .page-toolbar {
+            background: #fff;
+            border: 1px solid #e3eaf2;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(29, 54, 84, .04);
+            margin-bottom: 24px;
+            padding: 12px;
+        }
+        .page-toolbar__actions,
+        .payment-actions {
+            align-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .page-toolbar__actions {
+            margin-left: auto;
+        }
+        .repayment-container .btn {
+            align-items: center;
             border-radius: 10px;
+            display: inline-flex;
+            font-size: .92rem;
+            font-weight: 600;
+            gap: .5rem;
+            justify-content: center;
+            letter-spacing: .005em;
+            max-width: 100%;
+            min-height: 46px;
+            padding: .7rem 1.05rem;
+            box-shadow: 0 1px 3px rgba(29, 54, 84, .08);
+            transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease, transform .18s ease;
+            white-space: normal;
+        }
+        .repayment-container .btn i {
+            align-items: center;
+            border-radius: 6px;
+            display: inline-flex;
+            flex: 0 0 auto;
+            height: 22px;
+            justify-content: center;
+            line-height: 1;
+            width: 22px;
+        }
+        .repayment-container .btn-primary i {
+            background: rgba(255, 255, 255, .16);
+        }
+        .repayment-container .btn-primary {
+            background: linear-gradient(135deg, #2875b3, #1d5b93);
+            border-color: #1d5b93;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(29, 91, 147, .18);
+        }
+        .repayment-container .btn-primary:hover {
+            background: linear-gradient(135deg, #22679f, #194c7b);
+            border-color: #194c7b;
+            box-shadow: 0 6px 14px rgba(29, 91, 147, .24);
+            transform: translateY(-1px);
+        }
+        .repayment-container .btn-outline-primary {
+            background: #fff;
+            border-color: #c6d5e4;
+            color: #245d8e;
+        }
+        .repayment-container .btn-outline-primary i {
+            background: #edf5fc;
+        }
+        .repayment-container .btn-outline-primary:hover {
+            background: #edf5fc;
+            border-color: #91b1cf;
+            color: #194c7b;
+            transform: translateY(-1px);
+        }
+        .repayment-container .btn-outline-secondary {
+            background: #fff;
+            border-color: #d2dbe5;
+            color: #465b73;
+        }
+        .repayment-container .btn-outline-secondary i {
+            background: #f0f3f7;
+        }
+        .repayment-container .btn-outline-secondary:hover {
+            background: #f2f5f8;
+            border-color: #aebdcd;
+            color: #30455d;
+            transform: translateY(-1px);
+        }
+        .repayment-container .btn-outline-danger {
+            background: #fff;
+            border-color: #e4b9bd;
+            color: #b3343e;
+        }
+        .repayment-container .btn-outline-danger i {
+            background: #fff1f2;
+        }
+        .repayment-container .btn-outline-danger:hover {
+            background: #fff1f2;
+            border-color: #d98b93;
+            color: #992630;
+            transform: translateY(-1px);
+        }
+        .repayment-container .btn:focus-visible {
+            box-shadow: 0 0 0 3px rgba(37, 99, 150, .22);
+            outline: 0;
+        }
+        .section-toolbar {
+            background: #fff;
+            border: 1px solid #e3eaf2;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .section-heading-row {
+            align-items: center;
+            display: flex;
+            gap: 14px;
+            justify-content: space-between;
+            margin: 32px 0 14px;
+        }
+        .section-heading-row .section-title {
+            margin: 0;
+        }
+        .loan-summary-card {
+            border: 1px solid #e3eaf2;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(29, 54, 84, .07);
             overflow: hidden;
         }
-        .table th {
-            background-color: #e84545;
-            color: #ffffff;
-            text-align: center;
+        .card-title {
+            color: #1d3654;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
         }
-        .table td {
-            text-align: center;
+        .loan-term-panel {
+            background: #f7f9fc;
+            border: 1px solid #e7edf4;
+            border-radius: 12px;
+            height: 100%;
+            padding: 16px;
         }
-        .btn-primary, .btn-secondary {
-            background-color: #e84545;
-            border: none;
-            transition: all 0.3s ease-in-out;
+        .loan-term-panel h6 {
+            color: #435a75;
+            font-size: .82rem;
+            letter-spacing: .06em;
+            margin-bottom: 12px;
+            text-transform: uppercase;
         }
-        .btn-primary:hover, .btn-secondary:hover {
-            background-color: #d43d3d;
+        .loan-term-panel p {
+            line-height: 1.55;
+            overflow-wrap: anywhere;
         }
         .section-title {
-            font-size: 1.8rem;
-            font-weight: 600;
-            color: #e84545;
-            margin-bottom: 20px;
-            text-align: center;
+            border-left: 4px solid #e84545;
+            color: #1d3654;
+            font-size: clamp(1.2rem, 3vw, 1.55rem);
+            font-weight: 700;
+            margin: 32px 0 14px;
+            padding-left: 12px;
         }
-        .download-btn {
-            margin-bottom: 15px;
+        .repayment-table-frame {
+            background: #fff;
+            border: 1px solid #e3eaf2;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(29, 54, 84, .05);
+            margin-bottom: 28px;
+        }
+        .repayment-table-frame .table {
+            background: #fff;
+            margin: 0;
+            min-width: 100%;
+        }
+        .repayment-table-frame .table th {
+            background: #203b5c;
+            color: #fff;
+            font-size: .88rem;
+            font-weight: 600;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .repayment-table-frame .table td,
+        .repayment-table-frame .table th {
+            padding: 12px;
+            vertical-align: middle;
+        }
+        #paymentRecordsTable {
+            min-width: 600px;
+        }
+        #repaymentHistoryTable {
+            min-width: 480px;
+        }
+        #paymentRecordsTable .form-control {
+            min-width: 0;
+            width: 100%;
+        }
+        .clear-record-btn {
+            min-width: 76px;
         }
         .penalty-writeoff-row td {
             background: #fff4d6;
@@ -1006,23 +1177,166 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
             letter-spacing: .04em;
             text-transform: uppercase;
         }
+        .page-footer {
+            color: #748196;
+            padding: 12px 16px 24px;
+        }
+        @media (max-width: 767.98px) {
+            .page-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .page-toolbar > .btn,
+            .page-toolbar__actions,
+            .page-toolbar__actions > *,
+            .payment-actions,
+            .payment-actions > * {
+                width: 100%;
+            }
+            .page-toolbar__actions {
+                margin-left: 0;
+            }
+            .page-toolbar__actions > form .btn {
+                width: 100%;
+            }
+            .payment-actions {
+                flex-direction: column;
+            }
+            .section-toolbar {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .section-heading-row {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .section-heading-row .btn {
+                width: 100%;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .repayment-container {
+                width: calc(100% - 24px);
+            }
+            .loan-summary-card .card-body {
+                padding: 16px;
+            }
+            .loan-term-panel {
+                padding: 14px;
+            }
+            .repayment-table-frame {
+                background: transparent;
+                border: 0;
+                box-shadow: none;
+                overflow: visible;
+            }
+            .repayment-table-frame .table {
+                display: block;
+                min-width: 0 !important;
+                width: 100%;
+            }
+            .repayment-table-frame thead {
+                border: 0;
+                clip: rect(0, 0, 0, 0);
+                height: 1px;
+                margin: -1px;
+                overflow: hidden;
+                padding: 0;
+                position: absolute;
+                white-space: nowrap;
+                width: 1px;
+            }
+            .repayment-table-frame tbody {
+                display: grid;
+                gap: 12px;
+            }
+            .repayment-table-frame tbody tr {
+                background: #fff;
+                border: 1px solid #e3eaf2;
+                border-radius: 12px;
+                box-shadow: 0 4px 14px rgba(29, 54, 84, .05);
+                display: grid;
+                gap: 0 12px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                margin: 0;
+                padding: 6px;
+            }
+            .repayment-table-frame tbody td {
+                background: transparent;
+                border: 0;
+                display: block;
+                min-width: 0;
+                overflow-wrap: anywhere;
+                padding: 10px 8px;
+                text-align: left;
+            }
+            .repayment-table-frame tbody td::before {
+                color: #65758b;
+                content: attr(data-label);
+                display: block;
+                font-size: .68rem;
+                font-weight: 700;
+                letter-spacing: .04em;
+                margin-bottom: 4px;
+                text-transform: uppercase;
+            }
+            .repayment-table-frame tbody td:nth-of-type(3) {
+                border-top: 1px solid #eef2f6;
+                grid-column: 1 / -1;
+            }
+            .repayment-table-frame tbody td[colspan]::before {
+                content: none;
+            }
+            .repayment-table-frame tbody td[colspan] {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+            .repayment-table-frame .penalty-writeoff-row td {
+                background: #fff4d6;
+                color: #604817;
+                font-weight: 600;
+            }
+            #paymentRecordsTable .form-control {
+                font-size: .9rem;
+                padding: .45rem;
+            }
+            .clear-record-btn {
+                width: 100%;
+            }
+        }
+        @media (max-width: 359.98px) {
+            .repayment-container .btn {
+                font-size: .875rem;
+                gap: .4rem;
+                padding: .6rem .8rem;
+            }
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
-    <div class="header">
+    <header class="repayment-header">
         <h1>Repayment Details</h1>
-    </div>
-    <div class="container mt-5">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="index.php" class="btn btn-secondary">Back to Dashboard</a>
-            <div class="d-flex gap-2">
-                <a href="full_information.php?loanId=<?= intval($loanId); ?>" class="btn btn-secondary">More Info</a>
+    </header>
+    <main class="container repayment-container">
+        <div class="page-toolbar">
+            <a href="index.php" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Back to Dashboard</span>
+            </a>
+            <div class="page-toolbar__actions">
+                <a href="full_information.php?loanId=<?= intval($loanId); ?>" class="btn btn-outline-secondary">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span>More Info</span>
+                </a>
                 <form method="post" class="d-inline-block">
                     <input type="hidden" name="send_email" value="1">
                     <input type="hidden" name="loanId" value="<?= intval($loanId); ?>">
-                    <button type="submit" class="btn btn-outline-danger">Send Email</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                        <span>Send Email</span>
+                    </button>
                 </form>
             </div>
         </div>
@@ -1031,36 +1345,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
                 <?= htmlspecialchars($email_message); ?>
             </div>
         <?php endif; ?>
-        <div class="card mb-4">
+        <div class="card loan-summary-card mb-4">
             <div class="card-body">
                 <h5 class="card-title">Loan Terms</h5>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <h6 class="fw-bold">Borrower Information</h6>
-                        <p class="mb-1"><strong>Borrower:</strong> <?php echo htmlspecialchars($loan['borrower_name']); ?></p>
-                        <p class="mb-1"><strong>Phone:</strong> <?php echo htmlspecialchars($loan['phone_number']); ?></p>
-                        <p class="mb-1"><strong>ID Number:</strong> <?php echo htmlspecialchars($loan['id_number']); ?></p>
-                        <p class="mb-1"><strong>Loan Product:</strong> <?php echo htmlspecialchars($loan['loan_product_name']); ?></p>
-                        <p class="mb-1"><strong>Guarantor Name:</strong> <?php echo htmlspecialchars(!empty($loan['guarantor_name']) ? $loan['guarantor_name'] : (!empty($guarantors) ? implode(', ', array_map(function($guarantor) { return $guarantor['full_name']; }, $guarantors)) : 'No guarantor recorded.')); ?></p>
-                        <p class="mb-1"><strong>Guarantor Phone:</strong> <?php echo htmlspecialchars(!empty($loan['guarantor_phone']) ? $loan['guarantor_phone'] : (!empty($guarantors) ? implode(', ', array_filter(array_map(function($guarantor) { return $guarantor['phone'] ?? null; }, $guarantors))) : 'N/A')); ?></p>
+                        <div class="loan-term-panel">
+                            <h6 class="fw-bold">Borrower Information</h6>
+                            <p class="mb-1"><strong>Borrower:</strong> <?php echo htmlspecialchars($loan['borrower_name']); ?></p>
+                            <p class="mb-1"><strong>Phone:</strong> <?php echo htmlspecialchars($loan['phone_number']); ?></p>
+                            <p class="mb-1"><strong>ID Number:</strong> <?php echo htmlspecialchars($loan['id_number']); ?></p>
+                            <p class="mb-1"><strong>Loan Product:</strong> <?php echo htmlspecialchars($loan['loan_product_name']); ?></p>
+                            <p class="mb-1"><strong>Guarantor Name:</strong> <?php echo htmlspecialchars(!empty($loan['guarantor_name']) ? $loan['guarantor_name'] : (!empty($guarantors) ? implode(', ', array_map(function($guarantor) { return $guarantor['full_name']; }, $guarantors)) : 'No guarantor recorded.')); ?></p>
+                            <p class="mb-1"><strong>Guarantor Phone:</strong> <?php echo htmlspecialchars(!empty($loan['guarantor_phone']) ? $loan['guarantor_phone'] : (!empty($guarantors) ? implode(', ', array_filter(array_map(function($guarantor) { return $guarantor['phone'] ?? null; }, $guarantors))) : 'N/A')); ?></p>
+                        </div>
                     </div>
                     <div class="col-md-4">
-                        <h6 class="fw-bold">Loan Summary</h6>
-                        <p class="mb-1"><strong>Principal:</strong> <?php echo number_format($loan['principal_amount'], 2); ?> KES</p>
-                        <p class="mb-1"><strong>Duration:</strong> <?php echo (int)($loan['loan_duration'] ?? 0); ?> <?php echo htmlspecialchars(strtoupper($loan['loan_duration_unit'] ?? 'months')); ?></p>
-                        <p class="mb-1"><strong>Total Amount:</strong> <?php echo number_format($totalDue, 2); ?> KES</p>
-                        <p class="mb-1"><strong>Total Paid:</strong> <?php echo number_format($totalPaid, 2); ?> KES<?php echo $overpayments > 0 ? ' <span class="text-success">(Overpaid by KSh ' . number_format($overpayments, 2) . ')</span>' : ''; ?></p>
-                        <p class="mb-1"><strong>Balance:</strong> <?php echo number_format($balance, 2); ?> KES</p>
-                        <p class="mb-1"><strong>Loan Officer:</strong> <?php echo !empty($loan['loan_officer_name']) ? htmlspecialchars($loan['loan_officer_name']) : 'Unassigned'; ?></p>
+                        <div class="loan-term-panel">
+                            <h6 class="fw-bold">Loan Summary</h6>
+                            <p class="mb-1"><strong>Principal:</strong> <?php echo number_format($loan['principal_amount'], 2); ?> KES</p>
+                            <p class="mb-1"><strong>Duration:</strong> <?php echo (int)($loan['loan_duration'] ?? 0); ?> <?php echo htmlspecialchars(strtoupper($loan['loan_duration_unit'] ?? 'months')); ?></p>
+                            <p class="mb-1"><strong>Total Amount:</strong> <?php echo number_format($totalDue, 2); ?> KES</p>
+                            <p class="mb-1"><strong>Total Paid:</strong> <?php echo number_format($totalPaid, 2); ?> KES<?php echo $overpayments > 0 ? ' <span class="text-success">(Overpaid by KSh ' . number_format($overpayments, 2) . ')</span>' : ''; ?></p>
+                            <p class="mb-1"><strong>Balance:</strong> <?php echo number_format($balance, 2); ?> KES</p>
+                            <p class="mb-1"><strong>Loan Officer:</strong> <?php echo !empty($loan['loan_officer_name']) ? htmlspecialchars($loan['loan_officer_name']) : 'Unassigned'; ?></p>
+                        </div>
                     </div>
                     <div class="col-md-4">
-                        <h6 class="fw-bold">Arrears Summary</h6>
-                        <p class="mb-1"><strong>Arrears Amount:</strong> <?php echo number_format($overdueAmount, 2); ?> KES</p>
-                        <p class="mb-1"><strong>Release Date:</strong> <?php echo !empty($loan['loan_release_date']) ? date('d/m/Y', strtotime($loan['loan_release_date'])) : 'N/A'; ?></p>
-                        <p class="mb-1"><strong>Projected Maturity Date:</strong> <?php echo $projectedMaturityDate ? $projectedMaturityDate->format('d/m/Y') : 'N/A'; ?></p>
-                        <p class="mb-1"><strong>Overpayments:</strong> <?php echo number_format($overpayments, 2); ?> KES</p>
-                        <p class="mb-1"><strong>Days in Arrears:</strong> <?php echo (int) $daysInArrears; ?></p>
-                        <p class="mb-1"><strong>Days Overdue:</strong> <?php echo (int) $daysAfterProjectedMaturity; ?> (Accrued penalty: <?php echo number_format($accruedPenalty, 2); ?> KES)</p>
+                        <div class="loan-term-panel">
+                            <h6 class="fw-bold">Arrears Summary</h6>
+                            <p class="mb-1"><strong>Arrears Amount:</strong> <?php echo number_format($overdueAmount, 2); ?> KES</p>
+                            <p class="mb-1"><strong>Release Date:</strong> <?php echo !empty($loan['loan_release_date']) ? date('d/m/Y', strtotime($loan['loan_release_date'])) : 'N/A'; ?></p>
+                            <p class="mb-1"><strong>Projected Maturity Date:</strong> <?php echo $projectedMaturityDate ? $projectedMaturityDate->format('d/m/Y') : 'N/A'; ?></p>
+                            <p class="mb-1"><strong>Overpayments:</strong> <?php echo number_format($overpayments, 2); ?> KES</p>
+                            <p class="mb-1"><strong>Days in Arrears:</strong> <?php echo (int) $daysInArrears; ?></p>
+                            <p class="mb-1"><strong>Days Overdue:</strong> <?php echo (int) $daysAfterProjectedMaturity; ?> (Accrued penalty: <?php echo number_format($accruedPenalty, 2); ?> KES)</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1073,33 +1393,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
             <div class="alert alert-success">Payment record cleared successfully.</div>
         <?php endif; ?>
         <form method="POST" id="paymentRecordsForm">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <button type="button" id="addPaymentRow" class="btn btn-secondary">Add Payment Row</button>
-                <div>
-                    <button type="submit" name="save_payment_records" class="btn btn-primary">Save Changes</button>
-                    <button type="button" id="downloadPaymentRecords" class="btn btn-primary">Download Payment Records</button>
+            <div class="section-toolbar mb-3">
+                <button type="button" id="addPaymentRow" class="btn btn-outline-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Add Payment Row</span>
+                </button>
+                <div class="payment-actions">
+                    <button type="submit" name="save_payment_records" class="btn btn-primary">
+                        <i class="bi bi-check2" aria-hidden="true"></i>
+                        <span>Save Changes</span>
+                    </button>
+                    <button type="button" id="downloadPaymentRecords" class="btn btn-outline-primary">
+                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                        <span>Download Payment Records</span>
+                    </button>
                 </div>
             </div>
+            <div class="table-responsive repayment-table-frame">
             <table class="table table-bordered" id="paymentRecordsTable">
                 <thead>
                     <tr>
-                        <th>Payment Date</th>
-                        <th>Amount Paid</th>
-                        <th class="no-export">Action</th>
+                        <th scope="col">Payment Date</th>
+                        <th scope="col">Amount Paid</th>
+                        <th scope="col" class="no-export">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($payment_records as $row_records): ?>
                         <tr>
-                            <td>
+                            <td data-label="Payment Date">
                                 <input type="hidden" name="record_id[]" value="<?= intval($row_records['id']); ?>">
                                 <input type="date" name="payment_date_record[]" class="form-control" value="<?= !empty($row_records['PaymentDate']) ? date('Y-m-d', strtotime($row_records['PaymentDate'])) : ''; ?>" required>
                             </td>
-                            <td>
+                            <td data-label="Amount Paid">
                                 <input type="number" step="0.01" name="amount_paid_record[]" class="form-control" value="<?= number_format($row_records['Amount'], 2, '.', ''); ?>" required>
                             </td>
-                            <td class="text-center no-export">
-                                <button type="button" class="btn btn-secondary btn-sm clear-record-btn" data-record-id="<?= intval($row_records['id']); ?>">Clear</button>
+                            <td data-label="Action" class="text-center no-export">
+                                <button type="button" class="btn btn-outline-danger btn-sm clear-record-btn" data-record-id="<?= intval($row_records['id']); ?>">
+                                    <i class="bi bi-eraser" aria-hidden="true"></i>
+                                    <span>Clear</span>
+                                </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1108,13 +1441,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
                     <?php endif; ?>
                     <?php if (!empty($penaltyActions)): ?>
                         <tr class="penalty-writeoff-row">
-                            <td><span class="penalty-writeoff-label"><?php echo htmlspecialchars($penaltyWriteOffDate ?? 'N/A'); ?></span></td>
-                            <td>KSH <?php echo number_format($totalPenaltyWrittenOff, 2); ?></td>
-                            <td class="no-export">Write-off</td>
+                            <td data-label="Write-off Date"><span class="penalty-writeoff-label"><?php echo htmlspecialchars($penaltyWriteOffDate ?? 'N/A'); ?></span></td>
+                            <td data-label="Amount">KSH <?php echo number_format($totalPenaltyWrittenOff, 2); ?></td>
+                            <td data-label="Type" class="no-export">Write-off</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
             <div id="newPaymentRows"></div>
             <input type="hidden" name="loanId" value="<?= $loanId; ?>">
         </form>
@@ -1123,24 +1457,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
             <input type="hidden" name="action" value="clear">
             <input type="hidden" name="record_id" id="clearRecordId" value="">
         </form>
-        <h3 class="section-title">Repayment Schedule</h3>
-        <div class="d-flex justify-content-end download-btn">
-            <button id="downloadRepaymentHistory" class="btn btn-primary">Download Repayment Schedule</button>
+        <div class="section-heading-row">
+            <h3 class="section-title">Repayment Schedule</h3>
+            <button id="downloadRepaymentHistory" class="btn btn-outline-primary">
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <span>Download Repayment Schedule</span>
+            </button>
         </div>
+        <div class="table-responsive repayment-table-frame">
         <table class="table table-bordered" id="repaymentHistoryTable">
             <thead>
                 <tr>
-                    <th>Amount Due</th>
-                    <th>Amount Paid</th>
-                    <th>Repayment Date</th>
+                    <th scope="col">Amount Due</th>
+                    <th scope="col">Amount Paid</th>
+                    <th scope="col">Repayment Date</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($adjusted_history as $row): ?>
                     <tr>
-                        <td><?php echo number_format($row['amount_due'], 2); ?> KES</td>
-                        <td><?php echo number_format($row['paid'], 2); ?> KES</td>
-                        <td><?php echo htmlspecialchars($row['repayment_date']); ?></td>
+                        <td data-label="Amount Due"><?php echo number_format($row['amount_due'], 2); ?> KES</td>
+                        <td data-label="Amount Paid"><?php echo number_format($row['paid'], 2); ?> KES</td>
+                        <td data-label="Repayment Date"><?php echo htmlspecialchars($row['repayment_date']); ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($adjusted_history)): ?>
@@ -1148,8 +1486,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
-    <footer class="text-center mt-5">
+    </main>
+    <footer class="page-footer text-center mt-5">
         <p><em>Powered by AntonTech</em></p>
     </footer>
     <script>
@@ -1327,15 +1667,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_email'])) {
                 const tbody = document.querySelector('#paymentRecordsTable tbody');
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>
+                    <td data-label="Payment Date">
                         <input type="hidden" name="record_id[]" value="0">
                         <input type="date" name="new_payment_date[]" class="form-control" required>
                     </td>
-                    <td>
+                    <td data-label="Amount Paid">
                         <input type="number" step="0.01" name="new_amount_paid[]" class="form-control" placeholder="0.00" required>
                     </td>
-                    <td class="text-center no-export">
-                        <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();">Remove</button>
+                    <td data-label="Action" class="text-center no-export">
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove();">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            <span>Remove</span>
+                        </button>
                     </td>
                 `;
                 tbody.appendChild(tr);

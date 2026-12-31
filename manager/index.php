@@ -732,7 +732,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
         .main {
             margin-left: 250px;
-            padding: 34px 22px 60px;
+            min-width: 0;
+            padding: 28px 22px 60px;
             transition: margin-left 0.3s ease;
         }
 
@@ -740,9 +741,11 @@ if (session_status() === PHP_SESSION_NONE) {
             background: var(--ink);
             border-top: 4px solid var(--gold);
             color: white;
+            height: auto;
             margin: 0 auto;
             max-width: 1280px;
             padding: 26px 34px;
+            box-shadow: 0 8px 24px rgba(23, 35, 49, .08);
         }
 
         .main > .header h1 {
@@ -758,6 +761,7 @@ if (session_status() === PHP_SESSION_NONE) {
             background: var(--paper);
             border: 1px solid var(--line);
             border-left: 3px solid var(--gold);
+            box-shadow: 0 4px 14px rgba(23, 35, 49, .08);
             color: var(--ink);
             display: flex;
             gap: 8px;
@@ -782,21 +786,6 @@ if (session_status() === PHP_SESSION_NONE) {
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-
-        .sidebar-toggle-btn {
-            background: transparent;
-            border: 1px solid #82939c;
-            border-radius: 0;
-            color: white;
-            margin-right: 14px;
-            padding: 8px 12px;
-        }
-
-        .sidebar-toggle-btn:hover {
-            background: var(--teal);
-            border-color: var(--teal);
-            color: white;
         }
 
         .header-icon-btn {
@@ -875,12 +864,29 @@ if (session_status() === PHP_SESSION_NONE) {
             border-color: var(--teal);
         }
 
+        .dashboard-header-title {
+            align-items: center;
+            display: flex;
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        .dashboard-header-actions {
+            align-items: center;
+            display: flex;
+            flex: 1 1 auto;
+            gap: 12px;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
         .dashboard-client-search {
             display: flex;
+            flex: 1 1 270px;
             gap: 8px;
-            margin-left: auto;
-            margin-right: 18px;
+            margin: 0;
             max-width: 390px;
+            min-width: 0;
             width: 100%;
         }
 
@@ -951,8 +957,8 @@ if (session_status() === PHP_SESSION_NONE) {
             background: var(--paper);
             border: 1px solid var(--line);
             border-left: 4px solid var(--teal);
-            border-radius: 0;
-            box-shadow: none;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(23, 35, 49, .05);
             padding: 18px 20px;
             text-align: left;
             transition: border-color 0.2s ease, transform 0.2s ease;
@@ -962,7 +968,7 @@ if (session_status() === PHP_SESSION_NONE) {
         .metric:nth-child(2), .metric:nth-child(6) { border-left-color: var(--gold); }
         .metric:nth-child(3), .metric:nth-child(7) { border-left-color: #5b7180; }
         .metric:nth-child(4), .metric:nth-child(8) { border-left-color: #a95d55; }
-        .metric:hover { box-shadow: 0 3px 10px rgba(23, 35, 49, .08); transform: translateY(-2px); }
+        .metric:hover { box-shadow: 0 7px 18px rgba(23, 35, 49, .1); transform: translateY(-2px); }
         .metric.loan-book { width: auto; }
         .metric h2 { color: var(--ink); font-family: Georgia, serif; font-size: 1.45rem; margin: 8px 0 0; }
         .metric p { color: var(--muted); font-size: .74rem; letter-spacing: .1em; margin: 0; text-transform: uppercase; }
@@ -1022,52 +1028,333 @@ if (session_status() === PHP_SESSION_NONE) {
 
         /* The shared sidebar is included inside this dashboard wrapper. Keep one scroll container. */
         #sidebarWrapper {
+            background: #fff;
+            border-right: 1px solid var(--line);
             box-sizing: border-box;
             height: 100vh;
             max-height: 100vh;
             overflow-x: hidden;
             overflow-y: auto;
             position: fixed;
+            padding: 0;
+            top: 0;
             width: 250px;
             z-index: 1000;
+            box-shadow: 5px 0 18px rgba(23, 35, 49, .04);
         }
         #sidebarWrapper .sidebar {
+            background: #fff;
             box-sizing: border-box;
             height: auto;
             max-height: none;
             overflow: visible;
+            padding: 14px 12px;
             position: static;
             width: 100%;
         }
         #sidebarWrapper .sidebar-nav {
             box-sizing: border-box;
             min-height: 100%;
-            padding-bottom: 80px;
+            padding: 0 0 80px;
+        }
+        #sidebarWrapper .sidebar-nav::before {
+            color: #84939c;
+            content: "NAVIGATION";
+            display: block;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            padding: 10px 12px 12px;
+        }
+        #sidebarWrapper .sidebar-nav .nav-item {
+            margin: 0 0 4px;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link {
+            align-items: center;
+            background: transparent;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            box-sizing: border-box;
+            color: #344956;
+            display: flex;
+            font-size: .9rem;
+            font-weight: 600;
+            gap: 10px;
+            line-height: 1.35;
+            min-height: 44px;
+            padding: 9px 10px;
+            transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link > i:first-child {
+            color: #71838e;
+            flex: 0 0 20px;
+            font-size: 1rem;
+            margin: 0;
+            text-align: center;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link > span {
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link:hover {
+            background: #f2f7f6;
+            color: #126d67;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link.active,
+        #sidebarWrapper .sidebar-nav .nav-link[aria-current="page"] {
+            background: #e8f4f2;
+            border-left-color: var(--teal);
+            color: #126d67;
+        }
+        #sidebarWrapper .sidebar-nav .nav-link.active > i:first-child,
+        #sidebarWrapper .sidebar-nav .nav-link[aria-current="page"] > i:first-child {
+            color: var(--teal);
+        }
+        #sidebarWrapper .sidebar-nav .nav-chevron {
+            color: #84939c;
+            flex: 0 0 auto;
+            font-size: .72rem;
+            margin: 0 0 0 auto !important;
         }
         #sidebarWrapper .sidebar-nav .collapse {
+            border-left: 1px solid #dfe7ea;
+            margin: 3px 0 8px 20px;
             overflow: visible;
+            padding: 3px 0 3px 8px;
+        }
+        #sidebarWrapper .sidebar-nav .collapse .nav-item {
+            margin-bottom: 2px;
+        }
+        #sidebarWrapper .sidebar-nav .collapse .nav-link {
+            font-size: .84rem;
+            font-weight: 500;
+            min-height: 40px;
+            padding: 8px 9px;
+        }
+        #header {
+            background: linear-gradient(110deg, #173b4c, #147d78) !important;
+            border-bottom: 3px solid var(--gold);
+            box-shadow: 0 4px 16px rgba(23, 35, 49, .16);
         }
 
-        @media (max-width: 850px) {
-            .main > .header { padding: 24px; }
-            .dashboard-metrics { grid-template-columns: repeat(2, 1fr); }
-            .dashboard-client-search { margin: 16px 0 0; max-width: none; order: 3; }
-            .main > .header { flex-wrap: wrap; }
-            .dashboard-repayment-notice { right: 16px; }
+        #header #navmenu button,
+        #header #navmenu a {
+            border-radius: 6px;
+            transition: background-color .18s ease, color .18s ease;
         }
 
-        @media (max-width: 768px) {
-            .main { margin-left: 0; padding: 20px 12px 40px; }
-            .main.sidebar-collapsed { margin-left: 0; }
+        #header #navmenu button:hover,
+        #header #navmenu a:hover {
+            background: rgba(255, 255, 255, .14);
+            color: #fff;
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 1199px) {
+            .main > .header {
+                align-items: stretch !important;
+                display: flex !important;
+                flex-direction: column;
+                gap: 12px;
+                padding: 24px;
+            }
+
+            .dashboard-header-title {
+                min-width: 0;
+                flex-wrap: wrap;
+            }
+
+            .main > .header h1 {
+                font-size: clamp(1.55rem, 4vw, 2rem);
+            }
+
+            .dashboard-header-actions {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto auto;
+                gap: 10px;
+                justify-content: stretch;
+                width: 100%;
+            }
+
+            .dashboard-client-search {
+                grid-column: 1 / -1;
+                max-width: none;
+            }
+
+            .dashboard-header-actions > .header-icon-btn {
+                justify-self: start;
+                margin: 0 !important;
+            }
+
+            .dashboard-header-actions > .billing-countdown {
+                grid-column: 2;
+                margin: 0 !important;
+            }
+
+            .dashboard-header-actions > a.btn-primary {
+                grid-column: 3;
+                margin: 0 !important;
+            }
+        }
+
+        @media (max-width: 991px) {
+            #sidebarWrapper {
+                height: calc(100vh - 70px);
+                height: calc(100dvh - 70px);
+                top: 70px;
+            }
+
+            .main,
+            .main.sidebar-collapsed {
+                margin-left: 0;
+                padding: 22px 18px 40px;
+            }
+
+            .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-repayment-notice {
+                position: relative;
+                inset: auto;
+                margin: 0 auto 12px;
+                max-width: 1280px;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            #header {
+                padding: 8px 0 !important;
+            }
+
+            #header .container-fluid {
+                flex-wrap: wrap;
+                gap: 4px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            #header .sitename {
+                font-size: clamp(14px, 4vw, 19px) !important;
+            }
+
+            #header .sitename img {
+                height: 32px !important;
+                margin-right: 6px !important;
+            }
+
+            #navmenu {
+                gap: 5px;
+            }
+
+            #navmenu > button {
+                margin-right: 6px !important;
+            }
+
+            #navmenu ul {
+                gap: 8px !important;
+            }
+
+            #navmenu ul a {
+                font-size: 14px !important;
+                padding: 4px !important;
+            }
+
+            #sidebarWrapper {
+                width: min(290px, calc(100vw - 48px));
+            }
+
+            .main,
+            .main.sidebar-collapsed {
+                padding: 16px 12px 32px;
+            }
+
+            .main > .header {
+                gap: 10px;
+                padding: 18px 16px;
+            }
+
+            .dashboard-header-title {
+                gap: 6px;
+            }
+
+            .main > .header h1 {
+                flex: 1 1 100%;
+                font-size: 1.65rem;
+            }
+
+            .dashboard-client-search {
+                gap: 6px;
+            }
+
+            .dashboard-client-search .btn {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .dashboard-header-actions {
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .dashboard-header-actions > .header-icon-btn {
+                justify-self: start;
+                margin: 0 !important;
+            }
+
+            .billing-countdown {
+                font-size: .75rem;
+                white-space: normal;
+            }
+
+            .dashboard-header-actions > a.btn-primary {
+                grid-column: 1 / -1;
+                margin: 0 !important;
+                text-align: center;
+            }
+
+            .dashboard-metrics {
+                gap: 10px;
+            }
+
+            .metric {
+                min-width: 0;
+                padding: 14px 12px;
+            }
+
+            .metric h2 {
+                font-size: clamp(.95rem, 4.2vw, 1.3rem);
+                overflow-wrap: anywhere;
+            }
+
+            .metric p {
+                font-size: .65rem;
+                letter-spacing: .045em;
+                overflow-wrap: anywhere;
+            }
+
+            .dashboard-notice {
+                font-size: .8rem;
+                padding: 10px 12px;
+            }
+
+            .table-container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .notice-toast {
+                left: 12px;
+                right: 12px;
+                min-width: 0;
+                max-width: none;
+                top: 78px;
+            }
+        }
+
+        @media (max-width: 359px) {
             .dashboard-metrics { grid-template-columns: 1fr; }
-            .main > .header { padding: 20px; }
-            .main > .header h1 { font-size: 1.8rem; }
-            .table-container { padding-left: 12px; padding-right: 12px; }
-            .dashboard-client-search { flex-direction: column; }
-            .dashboard-repayment-notice { right: 12px; }
+            .main > .header { padding: 16px 12px; }
+            .dashboard-client-search { flex-wrap: wrap; }
+            .dashboard-client-search .btn { width: 100%; }
         }
     </style>
 </head>
@@ -1218,26 +1505,25 @@ if (session_status() === PHP_SESSION_NONE) {
         })();
     </script>
     <div class="header d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center">
+        <div class="dashboard-header-title">
             <button type="button" class="header-icon-btn me-2" data-bs-toggle="modal" data-bs-target="#billingModal" aria-label="Open billing details" title="Billing details">
                 <i class="bi bi-receipt-cutoff"></i>
             </button>
-            <button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation">
-                <i class="bi bi-list"></i>
-            </button>
             <h1 class="mb-0">Manager Dashboard</h1>
         </div>
-        <form class="dashboard-client-search" id="clientSearchForm" novalidate>
-            <input type="search" class="form-control" id="clientSearchInput" placeholder="Search client name or phone" aria-label="Search client name or phone">
-            <button type="submit" class="btn" id="clientSearchButton"><i class="bi bi-search"></i> Search</button>
-        </form>
-        <button type="button" class="header-icon-btn me-2" data-bs-toggle="modal" data-bs-target="#billingNotificationModal" aria-label="Billing notification" title="Billing status">
-            <i class="bi bi-bell"></i>
-        </button>
-        <span class="billing-countdown me-3" aria-label="Billing access countdown">
-            <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><span id="billingCountdown" data-expires-at="<?php echo (int) strtotime($billingAccess['expires_at']) * 1000; ?>">Loading access timer</span>
-        </span>
-        <a href="add_repayments.php" class="btn btn-primary" style="margin-right:20px;">Add Repayments</a>
+        <div class="dashboard-header-actions">
+            <form class="dashboard-client-search" id="clientSearchForm" novalidate>
+                <input type="search" class="form-control" id="clientSearchInput" placeholder="Search client name or phone" aria-label="Search client name or phone">
+                <button type="submit" class="btn" id="clientSearchButton"><i class="bi bi-search"></i> Search</button>
+            </form>
+            <button type="button" class="header-icon-btn" data-bs-toggle="modal" data-bs-target="#billingNotificationModal" aria-label="Billing notification" title="Billing status">
+                <i class="bi bi-bell"></i>
+            </button>
+            <span class="billing-countdown" aria-label="Billing access countdown">
+                <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i><span id="billingCountdown" data-expires-at="<?php echo (int) strtotime($billingAccess['expires_at']) * 1000; ?>">Loading access timer</span>
+            </span>
+            <a href="add_repayments.php" class="btn btn-primary">Add Repayments</a>
+        </div>
     </div>
     <div class="container mt-4">
         <div class="dashboard-metrics">
@@ -1442,15 +1728,23 @@ if (session_status() === PHP_SESSION_NONE) {
         window.setInterval(updateBillingCountdown, 1000);
         document.addEventListener('visibilitychange', updateBillingCountdown);
 
-        const toggleButton = document.getElementById('sidebarToggleMain');
         const sidebarWrapper = document.getElementById('sidebarWrapper');
         const mainContent = document.getElementById('mainContent');
 
-        if (toggleButton && sidebarWrapper && mainContent) {
-            toggleButton.addEventListener('click', function () {
-                sidebarWrapper.classList.toggle('collapsed');
-                mainContent.classList.toggle('sidebar-collapsed');
-            });
+        if (sidebarWrapper && mainContent) {
+            const mobileSidebarQuery = window.matchMedia('(max-width: 991px)');
+            function syncSidebarToViewport() {
+                if (mobileSidebarQuery.matches) {
+                    sidebarWrapper.classList.add('collapsed');
+                    mainContent.classList.remove('sidebar-collapsed');
+                } else {
+                    sidebarWrapper.classList.remove('collapsed');
+                    mainContent.classList.remove('sidebar-collapsed');
+                }
+            }
+
+            syncSidebarToViewport();
+            window.addEventListener('resize', syncSidebarToViewport);
         }
 
         const clientSearchForm = document.getElementById('clientSearchForm');

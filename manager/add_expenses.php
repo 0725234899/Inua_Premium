@@ -177,7 +177,7 @@ $expenses = $expensesResult ? $expensesResult->fetch_all(MYSQLI_ASSOC) : [];
 </head>
 <body>
 <div class="sidebar" id="sidebarWrapper"><?php include '../includes/sidebar.php'; ?></div>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
 <div class="report-shell">
     <div class="report-header">
             <div class="d-flex align-items-center"><button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation"><i class="bi bi-list"></i></button><h1>Expense Template</h1></div>

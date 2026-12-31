@@ -649,6 +649,7 @@ if ((PHP_SAPI === 'cli' && isset($argv[1]) && $argv[1] === 'auto') || (isset($_G
         </div>
 
         <h3 class="section-title mt-4">Arrears List</h3>
+        <div class="table-container">
         <table id="arrearsListTable" class="table table-bordered">
             <thead>
                 <tr>
@@ -687,6 +688,7 @@ if ((PHP_SAPI === 'cli' && isset($argv[1]) && $argv[1] === 'auto') || (isset($_G
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
     </div>
     </main>

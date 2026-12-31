@@ -211,6 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Payroll</title>
     <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/manager-responsive.css?v=<?php echo filemtime(__DIR__ . '/assets/css/manager-responsive.css'); ?>" rel="stylesheet">
     <style>
         body {
             background: #eef2ff;
@@ -322,6 +323,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: #eef2ff;
             color: #4338ca;
             font-size: 0.95rem;
+        }
+        @media (max-width: 575px) {
+            .container {
+                margin: 12px auto;
+                padding: 0 12px 20px;
+            }
+            .card {
+                border-radius: 18px;
+                padding: 18px;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            #payrollForm > .mt-4 .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>

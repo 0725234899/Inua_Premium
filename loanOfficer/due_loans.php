@@ -136,10 +136,6 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
             z-index: 1050;
         }
 
-        #sidebarWrapper.collapsed {
-            transform: translateX(-100%);
-        }
-
         #sidebarWrapper .sidebar {
             height: auto;
             min-height: calc(100vh - 70px);
@@ -151,10 +147,6 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
             margin-left: 250px;
             padding: 34px 22px 60px;
             transition: margin-left .3s ease;
-        }
-
-        .main.sidebar-collapsed {
-            margin-left: 0;
         }
 
         .report-shell {
@@ -191,20 +183,6 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
             margin: 0;
         }
 
-        .sidebar-toggle-btn {
-            align-items: center;
-            background: transparent;
-            border: 1px solid #82939c;
-            color: #fff;
-            display: inline-flex;
-            flex: 0 0 auto;
-            font-size: 1.5rem;
-            height: 42px;
-            justify-content: center;
-            width: 42px;
-        }
-
-        .sidebar-toggle-btn:hover,
         .report-actions .btn:hover {
             background: var(--teal);
             border-color: var(--teal);
@@ -335,16 +313,11 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
                 width: min(82vw, 280px);
             }
 
-            #sidebarWrapper.mobile-open {
-                transform: translateX(0);
-            }
-
             #sidebarWrapper .sidebar {
                 width: 100%;
             }
 
-            .main,
-            .main.sidebar-collapsed {
+            .main {
                 margin-left: 0;
             }
         }
@@ -445,13 +418,10 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
         <?php include '../includes/sidebar.php'; ?>
     </div>
 
-    <main class="main" id="mainContent">
+    <main class="main loan-officer-report-page" id="mainContent">
         <div class="report-shell">
             <header class="report-header">
                 <div class="report-title">
-                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation" aria-expanded="true">
-                        <i class="bi bi-list"></i>
-                    </button>
                     <h1>Due Loans</h1>
                 </div>
                 <div class="report-actions">
@@ -528,32 +498,8 @@ $due_loan_rows = $result_due_loans->fetch_all(MYSQLI_ASSOC);
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const toggleButton = document.getElementById('sidebarToggleMain');
-            const sidebarWrapper = document.getElementById('sidebarWrapper');
-            const mainContent = document.getElementById('mainContent');
             const searchInput = document.getElementById('searchInput');
             const table = document.getElementById('dueLoansTable');
-            const mobileSidebar = window.matchMedia('(max-width: 1199px)');
-
-            function updateSidebarMode() {
-                sidebarWrapper.classList.remove('collapsed', 'mobile-open');
-                mainContent.classList.remove('sidebar-collapsed');
-                toggleButton.setAttribute('aria-expanded', String(!mobileSidebar.matches));
-            }
-
-            toggleButton.addEventListener('click', function () {
-                if (mobileSidebar.matches) {
-                    const isOpen = sidebarWrapper.classList.toggle('mobile-open');
-                    toggleButton.setAttribute('aria-expanded', String(isOpen));
-                    return;
-                }
-
-                const isCollapsed = sidebarWrapper.classList.toggle('collapsed');
-                mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
-                toggleButton.setAttribute('aria-expanded', String(!isCollapsed));
-            });
-
-            mobileSidebar.addEventListener('change', updateSidebarMode);
 
             searchInput.addEventListener('input', function () {
                 const filter = this.value.toLowerCase().replace(/[^a-z0-9]/g, '');

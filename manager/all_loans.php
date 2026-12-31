@@ -1143,6 +1143,7 @@
                         <button type="submit" class="btn btn-primary">Search</button>
                     </form>
                 </div>
+                <div class="table-responsive">
                 <table class="table table-striped">
                     <thead>
                         <tr>
@@ -1313,6 +1314,7 @@
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
                 <div class="d-flex justify-content-between align-items-center mt-3">
                     <span>
                         <?php

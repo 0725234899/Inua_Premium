@@ -242,6 +242,9 @@ if (empty($_SESSION['advance_history_csrf'])) {
         .view-link { color: var(--teal); font-weight: bold; text-decoration: none; white-space: nowrap; }
         .view-link:hover { text-decoration: underline; }
         .empty { color: var(--muted); padding: 30px 22px; text-align: center; }
+        .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .header-actions form { display: inline-flex !important; }
+        .header-actions a, .header-actions button { align-items: center; border-radius: 8px; display: inline-flex; justify-content: center; min-height: 42px; }
         @media (max-width: 760px) { .summary-grid, .staff-details { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 480px) { .history-shell { padding: 0 12px; } .summary-grid, .staff-details { grid-template-columns: 1fr; } .history-header { padding: 24px; } .history-header h1 { font-size: 1.8rem; } }
         @media print { body { background: white; } .history-shell { margin: 0; max-width: none; } .header-actions, #header { display: none !important; } .history-header { background: white; border: 1px solid #999; color: black; } .history-header p, .eyebrow { color: #444; } }

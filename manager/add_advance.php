@@ -514,11 +514,12 @@ if ($lor) {
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Advance Management</title>
     <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<div class="container mt-4">
+<div class="container mt-4 advance-booking-page">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Advance Bookings</h1>
         <div>

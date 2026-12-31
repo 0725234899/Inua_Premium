@@ -20,41 +20,31 @@ $selected_day = (string) ($_GET['day'] ?? 'all');
 if (!in_array($selected_day, $days, true)) {
     $selected_day = 'all';
 }
-$day_filter = ($selected_day !== 'all') ? 'AND DAYNAME(repayments.repayment_date) = ?' : '';
 
-$sql_overdue = "SELECT
-                    borrowers.full_name AS borrower_name,
-                    borrowers.mobile AS phone_number,
-                    SUM(repayments.amount - repayments.paid) AS total_overdue
-                FROM repayments
-                INNER JOIN loan_applications ON repayments.loan_id = loan_applications.id
-                INNER JOIN borrowers ON loan_applications.borrower = borrowers.id
-                WHERE repayments.repayment_date < CURDATE()
-                    AND (repayments.amount - repayments.paid) > 0
-                    AND borrowers.loan_officer = ?
-                    $day_filter
-                GROUP BY borrowers.full_name, borrowers.mobile
-                ORDER BY total_overdue DESC, borrowers.full_name";
-
-$stmt_overdue = $conn->prepare($sql_overdue);
-if (!$stmt_overdue) {
-    throw new RuntimeException('Unable to prepare the overdue repayments query: ' . $conn->error);
+if (!$conn->query("CREATE TABLE IF NOT EXISTS penalty_actions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    loan_id INT NOT NULL,
+    borrower_id INT NOT NULL,
+    officer_email VARCHAR(255) NOT NULL,
+    officer_name VARCHAR(255) NOT NULL,
+    amount DECIMAL(15, 2) NOT NULL,
+    note VARCHAR(500) DEFAULT NULL,
+    acted_by VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_penalty_actions_loan (loan_id),
+    INDEX idx_penalty_actions_officer (officer_email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+    throw new RuntimeException('Unable to ensure the penalty actions table exists: ' . $conn->error);
 }
+
+$arrears_filters = ['officer_email' => $email];
 if ($selected_day !== 'all') {
-    $stmt_overdue->bind_param('ss', $email, $selected_day);
-} else {
-    $stmt_overdue->bind_param('s', $email);
+    $arrears_filters['day'] = $selected_day;
 }
-$stmt_overdue->execute();
-$result_overdue = $stmt_overdue->get_result();
-
-$arrears_rows = [];
-$total_overdue = 0.0;
-while ($row = $result_overdue->fetch_assoc()) {
-    $arrears_rows[] = $row;
-    $total_overdue += (float) $row['total_overdue'];
-}
-$total_overdue_count = count($arrears_rows);
+$arrears_report = getOverdueRepaymentSummary($conn, $arrears_filters);
+$arrears_rows = $arrears_report['rows'];
+$total_overdue = (float) $arrears_report['total_overdue'];
+$total_overdue_count = (int) $arrears_report['total_overdue_count'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -443,18 +433,15 @@ $total_overdue_count = count($arrears_rows);
         <?php include '../includes/sidebar.php'; ?>
     </div>
 
-    <main class="main" id="mainContent">
+    <main class="main loan-officer-report-page" id="mainContent">
         <div class="report-shell">
             <header class="report-header">
                 <div class="report-title">
-                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation" aria-expanded="true">
-                        <i class="bi bi-list"></i>
-                    </button>
                     <h1>Arrears List</h1>
                 </div>
                 <div class="report-actions">
-                    <a href="index.php" class="btn btn-secondary">Back to Dashboard</a>
-                    <button type="button" id="downloadOverdueRepayments" class="btn btn-outline-danger">Download Arrears List</button>
+                    <a href="index.php" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Dashboard</a>
+                    <button type="button" id="downloadOverdueRepayments" class="btn btn-outline-danger"><i class="bi bi-download" aria-hidden="true"></i> Download Arrears List</button>
                 </div>
             </header>
 
@@ -518,32 +505,8 @@ $total_overdue_count = count($arrears_rows);
     <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const sidebarToggle = document.getElementById('sidebarToggleMain');
-            const sidebar = document.getElementById('sidebarWrapper');
-            const mainContent = document.getElementById('mainContent');
             const searchInput = document.getElementById('searchInput');
             const table = document.getElementById('overdueRepaymentsTable');
-            const mobileSidebar = window.matchMedia('(max-width: 1199px)');
-
-            function setSidebarMode() {
-                sidebar.classList.remove('collapsed', 'mobile-open');
-                mainContent.classList.remove('sidebar-collapsed');
-                sidebarToggle.setAttribute('aria-expanded', mobileSidebar.matches ? 'false' : 'true');
-            }
-
-            sidebarToggle.addEventListener('click', function () {
-                if (mobileSidebar.matches) {
-                    const isOpen = sidebar.classList.toggle('mobile-open');
-                    sidebarToggle.setAttribute('aria-expanded', String(isOpen));
-                    return;
-                }
-
-                const isCollapsed = sidebar.classList.toggle('collapsed');
-                mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
-                sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
-            });
-
-            mobileSidebar.addEventListener('change', setSidebarMode);
 
             function normalizeSearchText(text) {
                 return text.toLowerCase().replace(/[^a-z0-9]/g, '');

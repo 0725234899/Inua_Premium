@@ -1,0 +1,689 @@
+img,
+svg,
+video,
+canvas {
+    height: auto;
+    max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+.table-responsive,
+.table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.main > .header {
+    height: auto;
+}
+
+.manager-polished-page {
+    min-width: 0;
+}
+
+.manager-polished-page .card:not(.modal-content) {
+    border: 1px solid #e3eaf2;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(29, 54, 84, .06);
+}
+
+.manager-polished-page .card-header {
+    font-weight: 700;
+}
+
+.manager-polished-page .table-responsive,
+.manager-polished-page .table-container {
+    background: #fff;
+    border: 1px solid #e3eaf2;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.manager-polished-page .table {
+    margin-bottom: 0;
+}
+
+.manager-polished-page .table thead th {
+    background: #203b5c;
+    color: #fff;
+    font-size: .84rem;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.manager-polished-page .table tbody td {
+    vertical-align: middle;
+}
+
+.manager-polished-page .table tbody tr:hover {
+    background: #f5f9fc;
+}
+
+.manager-polished-page .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    min-height: 40px;
+}
+
+.manager-polished-page .form-label {
+    color: #435a75;
+    font-weight: 600;
+}
+
+.manager-polished-page .form-control,
+.manager-polished-page .form-select {
+    border-color: #cfd9e5;
+    border-radius: 8px;
+    min-height: 42px;
+}
+
+.advance-booking-page .card {
+    border: 1px solid #e3eaf2;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(29, 54, 84, .08);
+    overflow: hidden;
+}
+
+.advance-booking-page .card-header {
+    padding: 16px 20px;
+}
+
+.advance-booking-page .form-label {
+    color: #435a75;
+    font-weight: 600;
+}
+
+.advance-booking-page .form-control,
+.advance-booking-page .form-select {
+    border-color: #cfd9e5;
+    border-radius: 8px;
+    min-height: 44px;
+}
+
+.advance-booking-page .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    min-height: 42px;
+    padding: 9px 16px;
+}
+
+.advance-booking-page > .d-flex .btn {
+    margin: 3px 0 3px 6px;
+}
+
+@media (max-width: 1199px) {
+    .sidebar {
+        background: #fff;
+        height: calc(100vh - 70px) !important;
+        height: calc(100dvh - 70px) !important;
+        left: 0;
+        max-height: calc(100vh - 70px) !important;
+        max-width: calc(100vw - 32px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        position: fixed !important;
+        top: 70px !important;
+        width: min(280px, calc(100vw - 32px)) !important;
+        z-index: 1050;
+    }
+
+    .sidebar .sidebar,
+    #sidebarWrapper .sidebar {
+        height: auto !important;
+        left: auto;
+        max-height: none !important;
+        max-width: none;
+        position: static !important;
+        top: auto !important;
+        width: 100% !important;
+    }
+
+    .sidebar.collapsed {
+        transform: translateX(-105%);
+    }
+
+    .main,
+    #main,
+    #mainContent {
+        margin-left: 0 !important;
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .main,
+    #main,
+    #mainContent {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .container,
+    .container-fluid {
+        max-width: 100%;
+    }
+
+    .report-shell,
+    .page-container,
+    .history-shell,
+    .statement-shell,
+    .page-wrap {
+        max-width: 100%;
+    }
+
+    .row > [class*="col-"] {
+        min-width: 0;
+    }
+
+    .table-responsive,
+    .table-container {
+        max-width: 100%;
+        overflow-x: auto !important;
+    }
+
+    .modal-dialog {
+        margin: .5rem;
+    }
+
+    .main > .header {
+        flex-wrap: wrap;
+    }
+
+    .main > .header > .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    .main > .header > .d-flex.gap-2 > .btn {
+        flex: 1 1 140px;
+        text-align: center;
+    }
+
+    .manager-polished-page .btn,
+    .manager-polished-page .btn.btn-sm {
+        min-height: 44px;
+    }
+
+    .manager-polished-page .table-responsive,
+    .manager-polished-page .table-container {
+        margin-bottom: 16px;
+    }
+
+    .advance-booking-page {
+        margin-top: 16px !important;
+    }
+
+    .advance-booking-page > .d-flex {
+        align-items: stretch !important;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .advance-booking-page > .d-flex > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .advance-booking-page > .d-flex .btn {
+        flex: 1 1 180px;
+        margin: 0;
+        text-align: center;
+    }
+
+    .advance-booking-page form .col-12.text-end {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .advance-booking-page form .col-12.text-end .btn {
+        flex: 1 1 150px;
+    }
+
+    .main .section > .container > .d-flex.justify-content-between.align-items-center {
+        align-items: stretch !important;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .main .section > .container > .d-flex.justify-content-between.align-items-center form {
+        max-width: none !important;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+    }
+
+    .penalty-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .penalty-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+
+.loan-officer-form-screen {
+    background: #f2f5f6;
+}
+
+.loan-officer-form-page {
+    margin-left: 270px;
+    min-width: 0;
+    padding: 32px 24px 48px;
+}
+
+.loan-officer-page-container {
+    margin: 0 auto;
+    max-width: 1180px;
+}
+
+.loan-officer-page-heading {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e3eaf2;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(29, 54, 84, .06);
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 22px 26px;
+}
+
+.loan-officer-page-heading h1 {
+    color: #203b5c;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 700;
+    margin: 4px 0;
+}
+
+.loan-officer-page-heading p {
+    color: #687582;
+    margin: 0;
+}
+
+.loan-officer-eyebrow {
+    color: #147d78;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.loan-officer-page-heading > .btn {
+    border-radius: 8px;
+    flex: 0 0 auto;
+    font-weight: 600;
+    min-height: 42px;
+    padding: 9px 16px;
+}
+
+.loan-officer-form-card {
+    background: #fff;
+    border: 1px solid #e3eaf2;
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(29, 54, 84, .08);
+    padding: 24px;
+}
+
+.loan-officer-form-panel,
+.loan-officer-summary-panel {
+    border: 1px solid #e3eaf2;
+    border-radius: 12px;
+    height: 100%;
+    padding: 22px;
+}
+
+.loan-officer-form-panel {
+    background: #f8fafc;
+}
+
+.loan-officer-summary-panel {
+    background: #fff;
+}
+
+.loan-officer-panel-title {
+    border-bottom: 2px solid #147d78;
+    color: #203b5c;
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+}
+
+.loan-officer-form-page .form-label {
+    color: #435a75;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.loan-officer-form-page .form-control {
+    border-color: #cfd9e5;
+    border-radius: 8px;
+    min-height: 44px;
+    width: 100%;
+}
+
+.loan-officer-form-page .form-control:focus {
+    border-color: #147d78;
+    box-shadow: 0 0 0 .2rem rgba(20, 125, 120, .12);
+}
+
+.loan-officer-form-page .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    min-height: 44px;
+}
+
+.loan-officer-form-page .btn-primary {
+    background: #147d78;
+    border-color: #147d78;
+}
+
+.loan-officer-form-page .btn-primary:hover {
+    background: #116b67;
+    border-color: #116b67;
+}
+
+.loan-officer-calculated-fields {
+    background: #f3f7fa;
+    border: 1px solid #dbe3e8;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.loan-officer-calculated-fields .form-control {
+    background-color: #fff;
+    font-weight: 600;
+}
+
+.loan-officer-form-note {
+    background: #f7faf9;
+    border-left: 4px solid #c7973e;
+    color: #687582;
+    font-size: .92rem;
+    margin: 18px 0;
+    padding: 12px 14px;
+}
+
+.loan-officer-summary-item {
+    background: #f5f8fb;
+    border-left: 4px solid #147d78;
+    margin-bottom: 12px;
+    min-width: 0;
+    padding: 13px 15px;
+}
+
+.loan-officer-summary-item span {
+    color: #687582;
+    display: block;
+    font-size: .82rem;
+    margin-bottom: 4px;
+}
+
+.loan-officer-summary-item strong {
+    color: #203b5c;
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.loan-officer-report-page .report-shell {
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(23, 35, 49, .08);
+    overflow: hidden;
+}
+
+.loan-officer-report-page .report-header {
+    gap: 18px;
+}
+
+.loan-officer-report-page .report-actions .btn {
+    border-radius: 7px;
+    font-weight: 600;
+    padding-left: 14px;
+    padding-right: 14px;
+}
+
+.loan-officer-report-page .table-container {
+    border: 1px solid #dbe3e8;
+    border-radius: 10px;
+}
+
+.loan-officer-report-page .table {
+    border: 0;
+}
+
+.loan-officer-report-page .table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+@media (max-width: 1199px) {
+    .loan-officer-form-page {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .loan-officer-form-page {
+        padding: 20px 12px 36px;
+    }
+
+    .loan-officer-page-heading {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .loan-officer-page-heading > .btn {
+        text-align: center;
+        width: 100%;
+    }
+
+    .loan-officer-form-card {
+        padding: 14px;
+    }
+
+    .loan-officer-form-panel,
+    .loan-officer-summary-panel {
+        padding: 16px;
+    }
+
+    .loan-officer-report-page .table-container {
+        margin-bottom: 16px;
+    }
+}
+
+@media (max-width: 520px) {
+    body.loan-officer-form-screen #header,
+    body.loan-officer-repayment-screen #header {
+        padding: 8px 0 !important;
+    }
+
+    body.loan-officer-form-screen #header .container-fluid,
+    body.loan-officer-repayment-screen #header .container-fluid {
+        gap: 8px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    body.loan-officer-form-screen #header .sitename,
+    body.loan-officer-repayment-screen #header .sitename {
+        flex: 1 1 auto;
+        font-size: clamp(14px, 4vw, 16px) !important;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body.loan-officer-form-screen #header .sitename img,
+    body.loan-officer-repayment-screen #header .sitename img {
+        flex: 0 0 auto;
+        height: 32px !important;
+        margin-right: 6px !important;
+    }
+
+    body.loan-officer-form-screen #header #navmenu,
+    body.loan-officer-repayment-screen #header #navmenu {
+        flex: 0 0 auto;
+    }
+
+    body.loan-officer-form-screen #header #navmenu ul,
+    body.loan-officer-repayment-screen #header #navmenu ul {
+        gap: 6px !important;
+    }
+
+    body.loan-officer-form-screen #header #sidebarToggle,
+    body.loan-officer-repayment-screen #header #sidebarToggle {
+        font-size: 20px !important;
+        margin-right: 6px !important;
+    }
+
+    body.loan-officer-form-screen #header #navmenu .nav-link,
+    body.loan-officer-repayment-screen #header #navmenu .nav-link {
+        font-size: 14px !important;
+        white-space: nowrap;
+    }
+
+    body.loan-officer-form-screen #header #navmenu ul li:last-child .nav-link,
+    body.loan-officer-repayment-screen #header #navmenu ul li:last-child .nav-link {
+        font-size: 0 !important;
+        padding: 6px !important;
+    }
+
+    body.loan-officer-form-screen #header #navmenu ul li:last-child .nav-link svg,
+    body.loan-officer-form-screen #header #navmenu ul li:last-child .nav-link i,
+    body.loan-officer-repayment-screen #header #navmenu ul li:last-child .nav-link svg,
+    body.loan-officer-repayment-screen #header #navmenu ul li:last-child .nav-link i {
+        font-size: 15px !important;
+        height: 16px;
+        width: 16px;
+    }
+}
+
+.loan-officer-report-page .report-tabs {
+    border: 0;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    margin: 16px 0 0;
+    overflow: visible;
+    padding: 0;
+}
+
+.loan-officer-report-page .report-tabs .nav-item {
+    min-width: 0;
+}
+
+.loan-officer-report-page .report-tabs .nav-link {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #dbe3e8;
+    border-radius: 8px;
+    color: #425460;
+    display: flex;
+    font-size: .88rem;
+    font-weight: 600;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.loan-officer-report-page .report-tabs .nav-link.active {
+    background: #147d78;
+    border-color: #147d78;
+    box-shadow: 0 3px 8px rgba(20, 125, 120, .18);
+    color: #fff;
+}
+
+.loan-officer-report-page .report-tabs .nav-link:hover,
+.loan-officer-report-page .report-tabs .nav-link:focus-visible {
+    background: #edf7f6;
+    border-color: #147d78;
+    color: #116b67;
+}
+
+.loan-officer-report-page .report-tabs .nav-link.active:hover,
+.loan-officer-report-page .report-tabs .nav-link.active:focus-visible {
+    background: #116b67;
+    color: #fff;
+}
+
+.loan-officer-report-page .report-actions {
+    gap: 10px;
+}
+
+.loan-officer-report-page .report-actions .btn {
+    align-items: center;
+    border-radius: 8px;
+    display: inline-flex;
+    font-size: .9rem;
+    font-weight: 600;
+    gap: 8px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.loan-officer-report-page .report-actions a.btn {
+    background: rgba(255, 255, 255, .08);
+    border-color: #82939c;
+    color: #fff;
+}
+
+.loan-officer-report-page .report-actions button.btn {
+    background: #147d78;
+    border-color: #147d78;
+    color: #fff;
+}
+
+.loan-officer-report-page .report-actions a.btn:hover,
+.loan-officer-report-page .report-actions a.btn:focus-visible {
+    background: #fff;
+    border-color: #fff;
+    color: #172331;
+}
+
+.loan-officer-report-page .report-actions button.btn:hover,
+.loan-officer-report-page .report-actions button.btn:focus-visible {
+    background: #116b67;
+    border-color: #116b67;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .16);
+    color: #fff;
+}
+
+.loan-officer-report-page .report-actions .btn:active {
+    transform: translateY(1px);
+}
+
+@media (max-width: 768px) {
+    .loan-officer-report-page .report-tabs {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        margin-right: 0;
+        overflow: visible;
+        padding: 0;
+    }
+
+    .loan-officer-report-page .report-actions .btn {
+        width: 100%;
+    }
+}

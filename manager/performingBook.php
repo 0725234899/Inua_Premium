@@ -763,7 +763,7 @@ function generateRepaymentSchedule($conn, $loan_id, $principal_amount, $interest
         }
     }
     ?>
-    <main class="main">
+    <main class="main manager-polished-page">
         <section class="section">
             <div class="container">
                 <div class="d-flex justify-content-between align-items-center mb-3">

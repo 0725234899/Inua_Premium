@@ -311,6 +311,7 @@ $arrears_client_percentage = $total_clients > 0
 
         .main {
             margin-left: 250px;
+            min-width: 0;
             padding: 34px 22px 60px;
             transition: margin-left 0.3s ease;
         }
@@ -321,58 +322,169 @@ $arrears_client_percentage = $total_clients > 0
             padding: 0;
         }
 
+        .dashboard-intro {
+            background: linear-gradient(120deg, #172b4d, #244a73);
+            border-bottom: 4px solid var(--gold);
+            border-radius: 16px;
+            box-shadow: 0 8px 22px rgba(23, 35, 49, .12);
+            color: #fff;
+            margin-bottom: 18px;
+            padding: clamp(18px, 3vw, 28px);
+        }
+
+        .dashboard-intro__eyebrow {
+            color: #d3e2ef;
+            display: block;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .dashboard-intro h1 {
+            font-size: clamp(1.45rem, 3vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            margin: 0 0 6px;
+        }
+
+        .dashboard-intro p {
+            color: #e2eaf3;
+            margin: 0;
+        }
+
+        .filter-panel {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(23, 35, 49, .04);
+            margin-top: 14px;
+            padding: 16px;
+        }
+
+        .filter-panel__heading {
+            align-items: baseline;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .filter-panel__heading h2 {
+            color: var(--ink);
+            font-size: .95rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .filter-panel__heading p {
+            color: var(--muted);
+            font-size: .82rem;
+            margin: 0;
+        }
+
         .nav-tabs {
-            border-bottom: 2px solid var(--teal);
+            border: 0;
+            gap: 8px;
         }
 
         .nav-tabs .nav-link {
+            align-items: center;
+            background: #f7f9fb;
+            border: 1px solid var(--line);
+            border-radius: 9px;
             color: var(--muted);
+            display: inline-flex;
             font-weight: 600;
-            transition: 0.3s;
+            justify-content: center;
+            min-height: 42px;
+            padding: .55rem .85rem;
+            transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+            white-space: nowrap;
         }
 
         .nav-tabs .nav-link:hover,
         .nav-tabs .nav-link.active {
-            color: var(--teal);
-            border-color: var(--teal) var(--teal) var(--paper);
+            background: #eaf5f3;
+            border-color: #9dcac5;
+            color: #116c67;
+        }
+
+        .nav-tabs .nav-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .nav-tabs .nav-link:focus-visible {
+            outline: 3px solid rgba(20, 125, 120, .25);
+            outline-offset: 2px;
+        }
+
+        .filter-tabs {
+            flex-wrap: wrap;
+            margin: 0;
         }
 
         .dashboard-metrics {
             display: grid;
-            gap: 28px;
-            margin-top: 24px;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .metric-group {
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 5px 18px rgba(23, 35, 49, .05);
+            padding: clamp(16px, 2vw, 22px);
         }
 
         .metric-group > h2 {
             color: var(--ink);
-            font-size: 18px;
+            font-size: 1rem;
             font-weight: 700;
-            margin: 0 0 14px;
+            margin: 0 0 16px;
+            padding-left: 11px;
+            position: relative;
+        }
+
+        .metric-group > h2::before {
+            background: var(--teal);
+            border-radius: 2px;
+            content: "";
+            height: 20px;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 4px;
         }
 
         .metric-grid {
             display: grid;
-            gap: 16px;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
         }
 
         .metric,
         .metric-link .metric {
             background: var(--paper);
             border: 1px solid var(--line);
-            border-left: 4px solid var(--teal);
-            border-radius: 0;
-            box-shadow: none;
-            min-height: 120px;
-            padding: 18px 20px;
+            border-top: 3px solid var(--teal);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(23, 35, 49, .035);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 112px;
+            padding: 16px;
             text-align: left;
             height: 100%;
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
         }
 
         .metric:hover,
         .metric-link:hover .metric {
-            box-shadow: 0 3px 10px rgba(23, 35, 49, .08);
+            box-shadow: 0 7px 16px rgba(23, 35, 49, .09);
             transform: translateY(-2px);
         }
 
@@ -382,33 +494,43 @@ $arrears_client_percentage = $total_clients > 0
             text-decoration: none;
         }
 
+        .metric-link:hover {
+            color: inherit;
+        }
+
         .metric-link:focus-visible {
             outline: 3px solid var(--teal);
             outline-offset: 3px;
+            border-radius: 12px;
         }
 
         .metric h2 {
             color: var(--ink);
-            font-family: Georgia, serif;
-            font-size: 1.45rem;
-            margin: 8px 0 0;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+            margin: 0 0 12px;
             overflow-wrap: anywhere;
         }
 
         .metric p {
             color: var(--muted);
-            font-size: .74rem;
-            letter-spacing: .1em;
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .075em;
+            line-height: 1.45;
             margin: 0;
             text-transform: uppercase;
         }
 
         .metric-grid > :nth-child(2),
-        .metric-grid > :nth-child(6) { border-left-color: var(--gold); }
+        .metric-grid > :nth-child(6) { border-top-color: var(--gold); }
         .metric-grid > :nth-child(3),
-        .metric-grid > :nth-child(7) { border-left-color: #5b7180; }
+        .metric-grid > :nth-child(7) { border-top-color: #5b7180; }
         .metric-grid > :nth-child(4),
-        .metric-grid > :nth-child(8) { border-left-color: #a95d55; }
+        .metric-grid > :nth-child(8) { border-top-color: #a95d55; }
 
         .sidebar { transition: all 0.3s ease; }
         .sidebar.collapsed { display: none; }
@@ -442,16 +564,24 @@ $arrears_client_percentage = $total_clients > 0
 
         #sidebarWrapper .sidebar-nav .collapse { overflow: visible; }
 
-        @media (max-width: 850px) {
-            .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-
-        @media (max-width: 768px) {
-            .main { margin-left: 0; padding: 20px 12px 40px; }
+        @media (max-width: 1199px) {
+            .main { margin-left: 0; padding: 22px 16px 44px; }
         }
 
         @media (max-width: 575px) {
+            .main { padding: 18px 12px 36px; }
+            .filter-panel { padding: 13px; }
+            .filter-tabs {
+                flex-wrap: wrap;
+                padding: 2px;
+            }
+            .filter-tabs .nav-item { flex: 0 0 auto; }
+            .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .metric { min-height: 104px; padding: 13px; }
+            .metric h2 { font-size: 1.05rem; }
+        }
 
+        @media (max-width: 359px) {
             .metric-grid { grid-template-columns: 1fr; }
         }
 
@@ -465,36 +595,52 @@ $arrears_client_percentage = $total_clients > 0
 </div>
 <main class="main" id="mainContent">
     <div class="container">
-    <!-- Area Tabs -->
-    <ul class="nav nav-tabs mt-3">
-        <li class="nav-item">
-            <a class="nav-link <?= ($selected_area == 'all') ? 'active' : '' ?>" href="?area_id=all&officer_id=all">All Areas</a>
-        </li>
-        <?php foreach ($areas as $area) { ?>
-            <li class="nav-item">
-                <a class="nav-link <?= ($selected_area == $area['area_id']) ? 'active' : '' ?>"
-                   href="?area_id=<?= urlencode($area['area_id']) ?>&officer_id=all">
-                    <?= htmlspecialchars($area['area_name']); ?>
-                </a>
-            </li>
-        <?php } ?>
-    </ul>
+    <header class="dashboard-intro">
+        <span class="dashboard-intro__eyebrow">Management overview</span>
+        <h1>Manager Dashboard</h1>
+        <p>Review portfolio performance, financial activity, and client repayment health.</p>
+    </header>
 
-    <!-- Loan Officer Tabs -->
-    <ul class="nav nav-tabs mt-3">
-        <li class="nav-item">
-            <a class="nav-link <?= ($selected_officer == 'all') ? 'active' : '' ?>"
-               href="?area_id=<?= urlencode($selected_area) ?>&officer_id=all">All Officers</a>
-        </li>
-        <?php while ($officer = $result_officers->fetch_assoc()) { ?>
+    <section class="filter-panel" aria-labelledby="areaFilterHeading">
+        <div class="filter-panel__heading">
+            <h2 id="areaFilterHeading">Filter by area</h2>
+            <p>Choose an area to update dashboard metrics.</p>
+        </div>
+        <ul class="nav nav-tabs filter-tabs">
             <li class="nav-item">
-                <a class="nav-link <?= ($selected_officer == $officer['id']) ? 'active' : '' ?>" 
-                   href="?area_id=<?= urlencode($selected_area) ?>&officer_id=<?= $officer['id'] ?>">
-                    <?= htmlspecialchars($officer['full_name']); ?>
-                </a>
+                <a class="nav-link <?= ($selected_area == 'all') ? 'active' : '' ?>" href="?area_id=all&officer_id=all">All Areas</a>
             </li>
-        <?php } ?>
-    </ul>
+            <?php foreach ($areas as $area) { ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= ($selected_area == $area['area_id']) ? 'active' : '' ?>"
+                       href="?area_id=<?= urlencode($area['area_id']) ?>&officer_id=all">
+                        <?= htmlspecialchars($area['area_name']); ?>
+                    </a>
+                </li>
+            <?php } ?>
+        </ul>
+    </section>
+
+    <section class="filter-panel" aria-labelledby="officerFilterHeading">
+        <div class="filter-panel__heading">
+            <h2 id="officerFilterHeading">Filter by loan officer</h2>
+            <p>Choose an officer to narrow the results.</p>
+        </div>
+        <ul class="nav nav-tabs filter-tabs">
+            <li class="nav-item">
+                <a class="nav-link <?= ($selected_officer == 'all') ? 'active' : '' ?>"
+                   href="?area_id=<?= urlencode($selected_area) ?>&officer_id=all">All Officers</a>
+            </li>
+            <?php while ($officer = $result_officers->fetch_assoc()) { ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= ($selected_officer == $officer['id']) ? 'active' : '' ?>"
+                       href="?area_id=<?= urlencode($selected_area) ?>&officer_id=<?= $officer['id'] ?>">
+                        <?= htmlspecialchars($officer['full_name']); ?>
+                    </a>
+                </li>
+            <?php } ?>
+        </ul>
+    </section>
 
     <!-- Dashboard Metrics -->
     <div class="dashboard-metrics">

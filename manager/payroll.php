@@ -56,6 +56,12 @@ function renderPayslipHtml($d){
             .subtotal{font-weight:700;border-top:2px solid #e6eef8}
             .summary{display:flex;justify-content:space-between;padding:16px;background:#f8fafc}
             .net{background:#2563eb;color:#fff;padding:10px 16px;border-radius:6px}
+            @media(max-width:600px){
+                .card{margin:12px}
+                .header>div:first-child,.meta,.summary{flex-wrap:wrap;gap:12px}
+                .meta .col{flex:1 1 45%;min-width:0}
+                .net{flex:1 1 100%;text-align:center}
+            }
         </style>
     </head>
     <body>
@@ -192,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // If no payload, show a small helper form
 if (!$payload) {
-    echo '<!doctype html><html><head><meta charset="utf-8"><title>Generate Payslip</title></head><body>';
+    echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Generate Payslip</title><style>body{font-family:Arial,sans-serif;margin:16px}form{max-width:100%}input{max-width:100%;margin:4px 0}button{margin-top:8px}@media(max-width:520px){input{width:100%;box-sizing:border-box}}</style></head><body>';
     echo '<h2>Generate Payslip</h2>';
     echo '<p>Send a POST request with JSON or use the sample form.</p>';
     echo '<form method="post">';

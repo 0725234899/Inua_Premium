@@ -103,7 +103,7 @@ asort($expenseOfficers, SORT_NATURAL | SORT_FLAG_CASE);
 <body>
 <header class="site-letterhead"><div class="site-letterhead-brand"><img src="../assets/img/logo.png" alt="Inua Premium Logo">Inua Premium Services</div><a class="site-letterhead-logout" href="../logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a></header>
 <div class="sidebar" id="sidebarWrapper"><?php include '../includes/sidebar.php'; ?></div>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
 <div class="report-shell">
     <div class="report-header"><div class="d-flex align-items-center"><button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation"><i class="bi bi-list"></i></button><h1>Expense Details</h1></div><a href="add_expenses.php" class="btn">Back to Expenses</a></div>
     <h2 class="section-title">Recent Spendings</h2>

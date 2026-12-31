@@ -153,89 +153,292 @@ $result_records = $stmt_records->get_result();
         .download-btn {
             margin-bottom: 15px;
         }
+        body.loan-officer-repayment-screen {
+            background: #f2f5f6;
+            padding-top: 70px;
+        }
+        #sidebarWrapper .sidebar {
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+            top: 70px;
+        }
+        .loan-officer-repayment-page {
+            margin-left: 250px;
+            min-width: 0;
+            padding: 34px 22px 56px;
+        }
+        .loan-officer-repayment-page .report-shell {
+            background: #fff;
+            border: 1px solid #dbe3e8;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(23, 35, 49, .08);
+            margin: 0 auto;
+            max-width: 1280px;
+            overflow: hidden;
+            padding: 22px;
+        }
+        .loan-officer-repayment-page .report-header {
+            align-items: center;
+            background: #172331;
+            border-top: 4px solid #c7973e;
+            color: #fff;
+            display: flex;
+            gap: 18px;
+            justify-content: space-between;
+            margin: -22px -22px 22px;
+            padding: 24px 30px;
+        }
+        .loan-officer-repayment-page .report-header h1 {
+            color: #fff;
+            font-size: clamp(1.7rem, 3vw, 2.3rem);
+            margin: 0;
+        }
+        .loan-officer-repayment-page .report-header p {
+            color: #cbd5dc;
+            margin: 6px 0 0;
+        }
+        .loan-officer-repayment-page .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .loan-officer-repayment-page .report-actions .btn {
+            align-items: center;
+            border-radius: 8px;
+            display: inline-flex;
+            font-weight: 600;
+            justify-content: center;
+            min-height: 42px;
+            padding: 9px 14px;
+        }
+        .loan-officer-repayment-page .loan-information-card {
+            background: #f7faf9;
+            border: 1px solid #dbe3e8;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            padding: 20px;
+        }
+        .loan-officer-repayment-page .loan-information-card h2,
+        .loan-officer-repayment-page .report-section-heading h2 {
+            color: #172331;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .loan-officer-repayment-page .loan-information-card h2 {
+            border-bottom: 2px solid #147d78;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+        }
+        .loan-officer-repayment-page .loan-detail-item {
+            background: #fff;
+            border: 1px solid #e3eaed;
+            border-radius: 8px;
+            height: 100%;
+            padding: 12px 14px;
+        }
+        .loan-officer-repayment-page .loan-detail-item span {
+            color: #687582;
+            display: block;
+            font-size: .82rem;
+            margin-bottom: 4px;
+        }
+        .loan-officer-repayment-page .loan-detail-item strong {
+            color: #172331;
+            overflow-wrap: anywhere;
+        }
+        .loan-officer-repayment-page .report-section {
+            margin-top: 24px;
+        }
+        .loan-officer-repayment-page .report-section-heading {
+            align-items: center;
+            border-bottom: 1px solid #dbe3e8;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+        }
+        .loan-officer-repayment-page .report-section-heading .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            min-height: 42px;
+            padding: 9px 14px;
+        }
+        .loan-officer-repayment-page .table-container {
+            border: 1px solid #dbe3e8;
+            border-radius: 10px;
+            margin: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .loan-officer-repayment-page .table {
+            margin: 0;
+            min-width: 520px;
+        }
+        .loan-officer-repayment-page .table th {
+            background: #edf2f3;
+            border-bottom: 2px solid #147d78;
+            color: #425460;
+            font-size: .76rem;
+            letter-spacing: .04em;
+            padding: 13px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .loan-officer-repayment-page .table td {
+            border-color: #e6ecef;
+            padding: 13px 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .loan-officer-repayment-page .table tbody tr:hover {
+            background: #f7faf9;
+        }
+        @media (max-width: 1199px) {
+            .loan-officer-repayment-page {
+                margin-left: 0;
+            }
+        }
+        @media (max-width: 768px) {
+            .loan-officer-repayment-page {
+                padding: 20px 12px 40px;
+            }
+            .loan-officer-repayment-page .report-shell {
+                padding: 16px 12px;
+            }
+            .loan-officer-repayment-page .report-header {
+                align-items: flex-start;
+                flex-direction: column;
+                margin: -16px -12px 16px;
+                padding: 20px;
+            }
+            .loan-officer-repayment-page .report-actions,
+            .loan-officer-repayment-page .report-actions .btn {
+                width: 100%;
+            }
+            .loan-officer-repayment-page .report-section-heading {
+                align-items: stretch;
+                flex-direction: column;
+            }
+            .loan-officer-repayment-page .report-section-heading .btn {
+                width: 100%;
+            }
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 </head>
-<body>
-    <div class="header">
-        <h1>Repayment Details</h1>
+<body class="loan-officer-repayment-screen">
+    <div class="sidebar" id="sidebarWrapper">
+        <?php include '../includes/sidebar.php'; ?>
     </div>
-    <div class="container mt-5">
-        <div class="d-flex justify-content-start mb-3">
-            <a href="performingBook.php" class="btn btn-secondary">Back to Repayments</a>
-        </div>
-        <div class="card mb-4">
-            <div class="card-body">
-                <h5 class="card-title">Loan Information</h5>
-                <div class="row">
-                    <div class="col-md-12">
-                        <p><strong>Borrower:</strong> <?php echo htmlspecialchars($loan['borrower_name']); ?></p>
+    <main class="main loan-officer-repayment-page" id="mainContent">
+        <div class="report-shell">
+            <header class="report-header">
+                <div>
+                    <h1>Repayment Details</h1>
+                    <p>Loan account and payment history</p>
+                </div>
+                <div class="report-actions">
+                    <a href="performingBook.php" class="btn btn-outline-light">Back to Performing Book</a>
+                </div>
+            </header>
+
+            <section class="loan-information-card" aria-labelledby="loanInformationHeading">
+                <h2 id="loanInformationHeading">Loan Information</h2>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="loan-detail-item">
+                            <span>Borrower</span>
+                            <strong><?php echo htmlspecialchars($loan['borrower_name']); ?></strong>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <p><strong>Phone Number:</strong> <?php echo htmlspecialchars($loan['phone_number']); ?></p>
-                        <p><strong>ID Number:</strong> <?php echo htmlspecialchars($loan['id_number']); ?></p>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Phone Number</span><strong><?php echo htmlspecialchars($loan['phone_number']); ?></strong></div>
                     </div>
-                    <div class="col-md-6">
-                        <p><strong>Loan Product:</strong> <?php echo htmlspecialchars($loan['loan_product_name']); ?></p>
-                        <p><strong>Principal Amount:</strong> <?php echo number_format($loan['principal_amount'], 2); ?> KES</p>
-                        <p><strong>Total Amount:</strong> <?php echo number_format($totalDue, 2); ?> KES</p>
-                        <p><strong>Total Paid:</strong> <?php echo number_format($totalPaid, 2); ?> KES</p>
-                        <p><strong>Total Due Overdue Repayment Amount:</strong> <?php echo number_format($balance, 2); ?> KES</p>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>ID Number</span><strong><?php echo htmlspecialchars($loan['id_number']); ?></strong></div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Loan Product</span><strong><?php echo htmlspecialchars($loan['loan_product_name']); ?></strong></div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Principal Amount</span><strong><?php echo number_format($loan['principal_amount'], 2); ?> KES</strong></div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Total Amount</span><strong><?php echo number_format($totalDue, 2); ?> KES</strong></div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Total Paid</span><strong><?php echo number_format($totalPaid, 2); ?> KES</strong></div>
+                    </div>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="loan-detail-item"><span>Outstanding Balance</span><strong><?php echo number_format($balance, 2); ?> KES</strong></div>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <section class="report-section" aria-labelledby="paymentRecordsHeading">
+                <div class="report-section-heading">
+                    <h2 id="paymentRecordsHeading">Payment Records</h2>
+                    <button id="downloadPaymentRecords" class="btn btn-primary" type="button">Download Payment Records</button>
+                </div>
+                <div class="table-container">
+                    <table class="table table-bordered" id="paymentRecordsTable">
+                        <thead>
+                            <tr>
+                                <th>Amount Paid</th>
+                                <th>Payment Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php while ($row_records = $result_records->fetch_assoc()): ?>
+                                <tr>
+                                    <td><?php echo number_format($row_records['Amount'], 2); ?> KES</td>
+                                    <td><?php echo htmlspecialchars($row_records['PaymentDate']); ?></td>
+                                </tr>
+                            <?php endwhile; ?>
+                            <?php if ($result_records->num_rows === 0): ?>
+                                <tr><td colspan="2">No payment records found.</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="report-section" aria-labelledby="repaymentHistoryHeading">
+                <div class="report-section-heading">
+                    <h2 id="repaymentHistoryHeading">Repayment Schedule</h2>
+                    <button id="downloadRepaymentHistory" class="btn btn-primary" type="button">Download Repayment Schedule</button>
+                </div>
+                <div class="table-container">
+                    <table class="table table-bordered" id="repaymentHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Amount Due</th>
+                                <th>Amount Paid</th>
+                                <th>Repayment Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($adjusted_history as $row): ?>
+                                <tr>
+                                    <td><?php echo number_format($row['amount_due'], 2); ?> KES</td>
+                                    <td><?php echo number_format($row['paid'], 2); ?> KES</td>
+                                    <td><?php echo htmlspecialchars($row['repayment_date']); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($adjusted_history)): ?>
+                                <tr><td colspan="3">No repayment history found.</td></tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         </div>
-        <h3 class="section-title">Payment Records</h3>
-        <div class="d-flex justify-content-end download-btn">
-            <button id="downloadPaymentRecords" class="btn btn-primary">Download Payment Records</button>
-        </div>
-        <table class="table table-bordered" id="paymentRecordsTable">
-            <thead>
-                <tr>
-                    <th>Amount Paid</th>
-                    <th>Payment Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php while ($row_records = $result_records->fetch_assoc()): ?>
-                    <tr>
-                        <td><?php echo number_format($row_records['Amount'], 2); ?> KES</td>
-                        <td><?php echo htmlspecialchars($row_records['PaymentDate']); ?></td>
-                    </tr>
-                <?php endwhile; ?>
-                <?php if ($result_records->num_rows === 0): ?>
-                    <tr><td colspan="2">No payment records found.</td></tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-        <h3 class="section-title">Repayment Schedule</h3>
-        <div class="d-flex justify-content-end download-btn">
-            <button id="downloadRepaymentHistory" class="btn btn-primary">Download Repayment Schedule</button>
-        </div>
-        <table class="table table-bordered" id="repaymentHistoryTable">
-            <thead>
-                <tr>
-                    <th>Amount Due</th>
-                    <th>Amount Paid</th>
-                    <th>Repayment Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($adjusted_history as $row): ?>
-                    <tr>
-                        <td><?php echo number_format($row['amount_due'], 2); ?> KES</td>
-                        <td><?php echo number_format($row['paid'], 2); ?> KES</td>
-                        <td><?php echo htmlspecialchars($row['repayment_date']); ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                <?php if (empty($adjusted_history)): ?>
-                    <tr><td colspan="3">No repayment history found.</td></tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-    <footer class="text-center mt-5">
+    </main>
+    <footer class="text-center mt-4 mb-3">
         <p><em>Powered by AntonTech</em></p>
     </footer>
     <script>

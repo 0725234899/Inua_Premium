@@ -324,81 +324,330 @@ $loanListStmt->close();
     <style>
         body {
             font-family: 'Open Sans', sans-serif;
-            background-color: #f8f9fa;
-            color: #212529;
+            background: #f3f6fb;
+            color: #253247;
         }
-        .header {
-            background-color: #e84545;
-            color: #ffffff;
-            padding: 15px 0;
-            text-align: center;
+        .history-page {
+            margin: clamp(18px, 3vw, 32px) auto 48px;
+            max-width: 1220px;
+            padding: 0;
+            width: calc(100% - 32px);
         }
-        .header h1 {
+        .history-heading {
+            align-items: center;
+            background: linear-gradient(120deg, #172b4d, #244a73);
+            border-bottom: 4px solid #e84545;
+            border-radius: 18px;
+            box-shadow: 0 10px 28px rgba(29, 54, 84, .12);
+            color: #fff;
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding: clamp(20px, 4vw, 32px);
+        }
+        .history-heading__eyebrow {
+            color: #c9d8e8;
+            display: block;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .history-heading h1 {
+            font-size: clamp(1.45rem, 3vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            margin: 0 0 8px;
+        }
+        .history-heading p {
+            color: #e2eaf3;
+            margin-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+        .history-heading .history-heading__meta {
+            color: #c9d8e8;
+            font-size: .88rem;
+            margin: 8px 0 0;
+        }
+        .history-page .btn {
+            align-items: center;
+            border-radius: 9px;
+            display: inline-flex;
+            font-weight: 600;
+            justify-content: center;
+            min-height: 44px;
+            padding: .6rem 1rem;
+            white-space: normal;
+        }
+        .history-heading .btn-outline-light {
+            background: rgba(255, 255, 255, .08);
+            border-color: rgba(255, 255, 255, .55);
+            color: #fff;
+            flex: 0 0 auto;
+        }
+        .history-heading .btn-outline-light:hover {
+            background: #fff;
+            color: #1d4268;
+        }
+        .history-card {
+            background: #fff;
+            border: 1px solid #e3eaf2;
+            border-radius: 16px;
+            box-shadow: 0 7px 22px rgba(29, 54, 84, .06);
+            height: 100%;
+        }
+        .history-card__title {
+            color: #1d3654;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .borrower-facts p {
+            border-bottom: 1px solid #eef2f6;
+            display: flex;
+            gap: 6px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            padding: 7px 0;
+        }
+        .borrower-facts p:last-child {
+            border-bottom: 0;
+            margin-bottom: 0;
+        }
+        .borrower-facts strong {
+            color: #465b73;
+            flex: 0 0 38%;
+        }
+        .summary-metrics {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .summary-metric {
+            background: #f7f9fc;
+            border: 1px solid #e7edf4;
+            border-radius: 11px;
+            min-width: 0;
+            padding: 12px;
+        }
+        .summary-metric span {
+            color: #65758b;
+            display: block;
+            font-size: .76rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 5px;
+        }
+        .summary-metric strong {
+            color: #1d3654;
+            display: block;
+            font-size: 1rem;
+            overflow-wrap: anywhere;
+        }
+        .history-table-card {
+            padding: clamp(16px, 2vw, 24px) !important;
+        }
+        .loan-table-scroll {
+            border: 1px solid #e3eaf2;
+            border-radius: 12px;
+            max-width: 100%;
+        }
+        .loan-history-table {
             margin: 0;
-            font-size: 1.75rem;
+            min-width: 1080px;
         }
-        .card {
-            border: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            border-radius: 10px;
+        .loan-history-table thead th {
+            background: #203b5c;
+            border-color: #38536f;
+            color: #fff;
+            font-size: .82rem;
+            font-weight: 600;
+            white-space: nowrap;
         }
-        .table thead th {
-            background-color: #f1f1f1;
+        .loan-history-table tbody td {
+            vertical-align: middle;
+        }
+        .loan-history-table tbody tr:hover {
+            background: #f5f9fc;
+        }
+        .loan-history-table td:first-child a {
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .loan-history-table td:first-child a:hover {
+            text-decoration: underline;
         }
         .loan-status {
+            border-radius: 999px;
+            display: inline-flex;
+            font-size: .78rem;
+            font-weight: 700;
+            padding: 5px 10px;
             text-transform: capitalize;
+            white-space: nowrap;
         }
-        .loan-status.approved { color: #198754; }
-        .loan-status.pending { color: #0d6efd; }
-        .loan-status.rejected { color: #dc3545; }
-        .loan-status.rolled_over { color: #fd7e14; }
-        .loan-status.active { color: #0d6efd; }
-        .loan-status.closed { color: #6c757d; }
+        .loan-status.approved,
+        .loan-status.active {
+            background: #e8f6ee;
+            color: #157347;
+        }
+        .loan-status.pending {
+            background: #eaf2ff;
+            color: #245caa;
+        }
+        .loan-status.rejected {
+            background: #fff0f1;
+            color: #b02a37;
+        }
+        .loan-status.rolled_over {
+            background: #fff4e5;
+            color: #a85b00;
+        }
+        .loan-status.closed {
+            background: #eef1f4;
+            color: #586574;
+        }
+        @media (max-width: 1199.98px) {
+            .history-page {
+                width: calc(100% - 24px);
+            }
+            .history-heading {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 16px;
+            }
+            .history-heading .btn {
+                width: 100%;
+            }
+            .summary-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .loan-table-scroll {
+                border: 0;
+                overflow: visible !important;
+            }
+            .loan-history-table {
+                display: block;
+                min-width: 0 !important;
+                width: 100%;
+            }
+            .loan-history-table thead {
+                border: 0;
+                clip: rect(0, 0, 0, 0);
+                height: 1px;
+                margin: -1px;
+                overflow: hidden;
+                padding: 0;
+                position: absolute;
+                white-space: nowrap;
+                width: 1px;
+            }
+            .loan-history-table tbody {
+                display: grid;
+                gap: 12px;
+            }
+            .loan-history-table tbody tr {
+                background: #fff;
+                border: 1px solid #e3eaf2;
+                border-radius: 13px;
+                box-shadow: 0 4px 14px rgba(29, 54, 84, .05);
+                display: grid;
+                gap: 0 12px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                margin: 0;
+                padding: 6px;
+            }
+            .loan-history-table tbody td {
+                background: transparent;
+                border: 0;
+                display: block;
+                min-width: 0;
+                overflow-wrap: anywhere;
+                padding: 10px 8px;
+            }
+            .loan-history-table tbody td::before {
+                color: #65758b;
+                content: attr(data-label);
+                display: block;
+                font-size: .68rem;
+                font-weight: 700;
+                letter-spacing: .04em;
+                margin-bottom: 4px;
+                text-transform: uppercase;
+            }
+            .loan-history-table tbody td:nth-of-type(9),
+            .loan-history-table tbody td:nth-of-type(10) {
+                grid-column: 1 / -1;
+            }
+            .loan-history-table tbody td:nth-of-type(10) {
+                border-top: 1px solid #eef2f6;
+            }
+            .loan-history-table .loan-action .btn {
+                width: 100%;
+            }
+        }
+        @media (max-width: 520px) {
+            .summary-metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .summary-metric {
+                padding: 10px;
+            }
+            .borrower-facts strong {
+                flex-basis: 36%;
+            }
+        }
     </style>
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
-    <div class="container mt-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
+    <main class="container history-page">
+        <header class="history-heading">
+            <div class="history-heading__copy">
+                <span class="history-heading__eyebrow">Account overview</span>
                 <h1>Borrower Loan History</h1>
                 <p class="mb-0">Showing all loans for <strong><?= htmlspecialchars($borrower['full_name'] ?? 'Unknown'); ?></strong>.</p>
-                <p class="text-muted">Borrower ID: <?= intval($borrowerId); ?> | Phone: <?= htmlspecialchars($borrower['mobile'] ?? 'N/A'); ?></p>
+                <p class="history-heading__meta">Borrower ID: <?= intval($borrowerId); ?> <span aria-hidden="true">|</span> Phone: <?= htmlspecialchars($borrower['mobile'] ?? 'N/A'); ?></p>
             </div>
-            <a href="repayment_details.php?loanId=<?= intval($loanId); ?>" class="btn btn-secondary">Back to Loan</a>
-        </div>
+            <a href="repayment_details.php?loanId=<?= intval($loanId); ?>" class="btn btn-outline-light">Back to Loan</a>
+        </header>
 
-        <div class="row mb-4">
+        <div class="row history-summary mb-4">
             <div class="col-md-4">
-                <div class="card p-3 mb-3">
-                    <h5>Borrower Details</h5>
-                    <p class="mb-1"><strong>Name:</strong> <?= htmlspecialchars($borrower['full_name']); ?></p>
-                    <p class="mb-1"><strong>ID Number:</strong> <?= htmlspecialchars($borrower['unique_number'] ?? 'N/A'); ?></p>
-                    <p class="mb-1"><strong>Phone:</strong> <?= htmlspecialchars($borrower['mobile'] ?? 'N/A'); ?></p>
-                    <p class="mb-1"><strong>Email:</strong> <?= htmlspecialchars($borrower['email'] ?? 'N/A'); ?></p>
-                    <p class="mb-1"><strong>Loan Officer:</strong> <?= htmlspecialchars($borrower['loan_officer_name'] ?? 'Unassigned'); ?></p>
+                <div class="card history-card borrower-card p-3 mb-3">
+                    <h2 class="history-card__title">Borrower Details</h2>
+                    <div class="borrower-facts">
+                        <p class="mb-1"><strong>Name:</strong> <?= htmlspecialchars($borrower['full_name']); ?></p>
+                        <p class="mb-1"><strong>ID Number:</strong> <?= htmlspecialchars($borrower['unique_number'] ?? 'N/A'); ?></p>
+                        <p class="mb-1"><strong>Phone:</strong> <?= htmlspecialchars($borrower['mobile'] ?? 'N/A'); ?></p>
+                        <p class="mb-1"><strong>Email:</strong> <?= htmlspecialchars($borrower['email'] ?? 'N/A'); ?></p>
+                        <p class="mb-1"><strong>Loan Officer:</strong> <?= htmlspecialchars($borrower['loan_officer_name'] ?? 'Unassigned'); ?></p>
+                    </div>
                 </div>
             </div>
             <div class="col-md-8">
-                <div class="card p-3 mb-3">
-                    <h5>Loan Summary</h5>
-                    <p class="mb-1"><strong>Total Loans:</strong> <?= count($loans); ?></p>
-                    <p class="mb-1"><strong>Total Principal:</strong> KSh <?= number_format($totalPrincipal, 2); ?></p>
-                    <p class="mb-1"><strong>Total Processing Fee:</strong> KSh <?= number_format($totalProcessingFee, 2); ?></p>
-                    <p class="mb-1"><strong>Total Interest:</strong> KSh <?= number_format($totalInterest, 2); ?></p>
-                    <p class="mb-1"><strong>Total Overpayment:</strong> KSh <?= number_format($totalOverpayment, 2); ?></p>
-                    <p class="mb-1"><strong>Current loan:</strong> <?= htmlspecialchars($loans[0]['loan_id'] ?? $loanId); ?></p>
+                <div class="card history-card loan-summary-card p-3 mb-3">
+                    <h2 class="history-card__title">Loan Summary</h2>
+                    <div class="summary-metrics">
+                        <div class="summary-metric"><span>Total Loans</span><strong><?= count($loans); ?></strong></div>
+                        <div class="summary-metric"><span>Total Principal</span><strong>KSh <?= number_format($totalPrincipal, 2); ?></strong></div>
+                        <div class="summary-metric"><span>Processing Fees</span><strong>KSh <?= number_format($totalProcessingFee, 2); ?></strong></div>
+                        <div class="summary-metric"><span>Total Interest</span><strong>KSh <?= number_format($totalInterest, 2); ?></strong></div>
+                        <div class="summary-metric"><span>Total Overpayment</span><strong>KSh <?= number_format($totalOverpayment, 2); ?></strong></div>
+                        <div class="summary-metric"><span>Current Loan</span><strong><?= htmlspecialchars($loans[0]['loan_id'] ?? $loanId); ?></strong></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="card p-3">
-            <h4 class="mb-3">Loans for this Borrower</h4>
+        <section class="card history-card history-table-card">
+            <h2 class="history-card__title mb-3">Loans for this Borrower</h2>
             <?php if (empty($loans)): ?>
                 <div class="alert alert-warning">No loans found for this borrower.</div>
             <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle">
+                <div class="table-responsive loan-table-scroll">
+                    <table class="table table-bordered table-striped align-middle loan-history-table">
                         <thead>
                             <tr>
                                 <th scope="col">Loan ID</th>
@@ -422,17 +671,17 @@ $loanListStmt->close();
                                     $projectedMaturity = !empty($loan['projected_maturity_date']) ? date('d/m/Y', strtotime($loan['projected_maturity_date'])) : 'N/A';
                                 ?>
                                         <tr>
-                                    <td><a href="repayment_details.php?loanId=<?= intval($loan['loan_id']); ?>"><?= intval($loan['loan_id']); ?></a></td>
-                                    <td>KSh <?= number_format((float) $loan['principal'], 2); ?></td>
-                                    <td>KSh <?= number_format((float) $loan['total_amount_due'], 2); ?></td>
-                                    <td>KSh <?= number_format((float) $loan['total_paid'], 2); ?></td>
-                                    <td>KSh <?= number_format($balance, 2); ?></td>
-                                    <td><?= htmlspecialchars($releaseDate); ?></td>
-                                    <td><?= htmlspecialchars($projectedMaturity); ?></td>
-                                    <td><?= intval($loan['days_overdue']); ?></td>
-                                    <td class="loan-status <?= htmlspecialchars($statusClass); ?>"><?= htmlspecialchars($loan['loan_status'] ?? 'N/A'); ?></td>
-                                    <td>
-                                        <a href="repayment_details.php?loanId=<?= intval($loan['loan_id']); ?>" class="btn btn-sm btn-primary">View</a>
+                                    <td data-label="Loan ID"><a href="repayment_details.php?loanId=<?= intval($loan['loan_id']); ?>"><?= intval($loan['loan_id']); ?></a></td>
+                                    <td data-label="Principal">KSh <?= number_format((float) $loan['principal'], 2); ?></td>
+                                    <td data-label="Total Amount">KSh <?= number_format((float) $loan['total_amount_due'], 2); ?></td>
+                                    <td data-label="Total Paid">KSh <?= number_format((float) $loan['total_paid'], 2); ?></td>
+                                    <td data-label="Balance">KSh <?= number_format($balance, 2); ?></td>
+                                    <td data-label="Release Date"><?= htmlspecialchars($releaseDate); ?></td>
+                                    <td data-label="Projected Maturity"><?= htmlspecialchars($projectedMaturity); ?></td>
+                                    <td data-label="Days Overdue"><?= intval($loan['days_overdue']); ?></td>
+                                    <td data-label="Status"><span class="loan-status <?= htmlspecialchars($statusClass); ?>"><?= htmlspecialchars($loan['loan_status'] ?? 'N/A'); ?></span></td>
+                                    <td data-label="Action" class="loan-action">
+                                        <a href="repayment_details.php?loanId=<?= intval($loan['loan_id']); ?>" class="btn btn-sm btn-outline-primary">View Loan</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -440,8 +689,8 @@ $loanListStmt->close();
                     </table>
                 </div>
             <?php endif; ?>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 </body>

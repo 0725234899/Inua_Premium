@@ -139,12 +139,12 @@
         }
     </style>
 </head>
-<body>
+<body class="loan-officer-form-screen">
     <?php 
     include '../includes/functions.php';
     include 'includes/header.php'; 
     ?>
-    <div class="sidebar">
+    <div class="sidebar" id="sidebarWrapper">
         <?php include '../includes/sidebar.php'; ?>
     </div>
     <?php
@@ -156,116 +156,140 @@
                 
     $loanProducts = getLoanProducts();
     ?>
-    <main class="main">
-        <section class="section">
-            <div class="container">
-                <form action="submit_loan_application.php" method="POST" id="loanForm" enctype="multipart/form-data">
-                    <!-- Loan Product -->
-                    <div class="form-group">
-                        <label for="borrower">Borrower</label>
-                    <select class="form-control" name="borrower" id="borrower">
-                    <?php
-        if ($result->num_rows > 0) {
-            while($row = $result->fetch_assoc()) {
-                echo " <option value=".$row["id"].">".$row["full_name"]."</option>";
-            }
-        } else {
-            echo "<option>No borrowers found</option>";
-        }
-        ?>
-        </select>
-    </div>
-                    <div class="form-group">
-                        <label for="loanProduct">Loan Product</label>
-                        <select class="form-control" id="loanProduct" name="loan_product" required>
-                            <?php
-                            foreach ($loanProducts as $product) {
-                                echo "<option value={$product['id']}>{$product['name']}</option>";
-                            }
-                            ?>
-                        </select>
+    <main class="main loan-officer-form-page">
+        <div class="loan-officer-page-container">
+            <header class="loan-officer-page-heading">
+                <div>
+                    <span class="loan-officer-eyebrow">Loan Officer Workspace</span>
+                    <h1>New Loan Application</h1>
+                    <p>Enter the borrower and facility details for review.</p>
+                </div>
+                <a href="index.php" class="btn btn-outline-secondary">Back to Dashboard</a>
+            </header>
+
+            <form action="submit_loan_application.php" method="POST" id="loanForm" enctype="multipart/form-data" class="loan-officer-form-card">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <section class="loan-officer-form-panel">
+                            <h2 class="loan-officer-panel-title">Borrower and Loan Details</h2>
+                            <div class="mb-3">
+                                <label for="borrower" class="form-label">Borrower</label>
+                                <select class="form-control" name="borrower" id="borrower">
+                                    <?php
+                                    if ($result->num_rows > 0) {
+                                        while ($row = $result->fetch_assoc()) {
+                                            echo " <option value=" . $row["id"] . ">" . $row["full_name"] . "</option>";
+                                        }
+                                    } else {
+                                        echo "<option>No borrowers found</option>";
+                                    }
+                                    ?>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="loanProduct" class="form-label">Loan Product</label>
+                                <select class="form-control" id="loanProduct" name="loan_product" required>
+                                    <?php foreach ($loanProducts as $product): ?>
+                                        <option value="<?= $product['id']; ?>"><?= $product['name']; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="principal" class="form-label">Principal</label>
+                                    <input type="number" class="form-control" id="principal" name="principal" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="loanReleaseDate" class="form-label">Loan Release Date</label>
+                                    <input type="date" class="form-control" id="loanReleaseDate" name="loan_release_date" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="loanDuration" class="form-label">Loan Duration</label>
+                                    <input type="number" class="form-control" id="loanDuration" name="loan_duration" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="loanDurationUnit" class="form-label">Duration Unit</label>
+                                    <select class="form-control" id="loanDurationUnit" name="loan_duration_unit" required>
+                                        <option value="days">Days</option>
+                                        <option value="weeks">Weeks</option>
+                                        <option value="months">Months</option>
+                                        <option value="years">Years</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="interestMethod" class="form-label">Interest Method</label>
+                                    <select class="form-control" id="interestMethod" name="interest_method" required>
+                                        <option value="flat_rate">Flat Rate</option>
+                                        <option value="percentage">Percentage</option>
+                                        <option value="fixed_amount">Fixed Amount Per Cycle</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="interestCalculation" class="form-label">Interest Calculation</label>
+                                    <select class="form-control" id="interestCalculation" name="interest_calculation" required>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="loanInterestPercentage" class="form-label">Loan Interest %</label>
+                                    <input type="number" class="form-control" id="loanInterestPercentage" name="loan_interest_percentage" step="0.01">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="repaymentCycle" class="form-label">Repayment Cycle</label>
+                                    <select class="form-control" id="repaymentCycle" name="repayment_cycle" required>
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                        <option value="once">Once</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
                     </div>
-                    <div class="form-group">
-                        <label for="principal">Principal</label>
-                        <input type="number" class="form-control" id="principal" name="principal" required>
+
+                    <div class="col-lg-5">
+                        <section class="loan-officer-summary-panel">
+                            <h2 class="loan-officer-panel-title">Facility Summary</h2>
+                            <div class="mb-3">
+                                <label for="numberOfRepayments" class="form-label">Number of Repayments</label>
+                                <input type="number" class="form-control" id="numberOfRepayments" name="number_of_repayments" required readonly>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6 col-lg-12">
+                                    <label for="processingFee" class="form-label">Processing Fee</label>
+                                    <input type="number" class="form-control" id="processingFee" name="processing_fee" step="0.01" min="0" required>
+                                </div>
+                                <div class="col-md-6 col-lg-12">
+                                    <label for="registrationFee" class="form-label">Registration Fee</label>
+                                    <input type="number" class="form-control" id="registrationFee" name="registration_fee" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="loan-officer-calculated-fields mt-3">
+                                <div class="mb-3">
+                                    <label for="totalAmount" class="form-label">Total Amount</label>
+                                    <input type="number" class="form-control" id="totalAmount" name="total_amount" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="totalAmount_inclusive" class="form-label">Total Amount Inclusive of Fees</label>
+                                    <input type="number" class="form-control" id="totalAmount_inclusive" name="total_amount_inclusive" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="repaymentAmount" class="form-label">Repayment Amount Per Cycle</label>
+                                    <input type="number" class="form-control" id="repaymentAmount" name="repayment_amount" readonly>
+                                </div>
+                            </div>
+                            <p class="loan-officer-form-note">Submitting this application sends an approval request by SMS to manager accounts with a phone number on file.</p>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Submit Loan Application</button>
+                        </section>
                     </div>
-                    <div class="form-group">
-                        <label for="loanReleaseDate">Loan Release Date</label>
-                        <input type="date" class="form-control" id="loanReleaseDate" name="loan_release_date" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="interestMethod">Interest Method</label>
-                        <select class="form-control" id="interestMethod" name="interest_method" required>
-                            <option value="flat_rate">Flat Rate</option>
-                            <option value="percentage">Percentage</option>
-                            <option value="fixed_amount">Fixed Amount Per Cycle</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="interestCalculation">Interest Calculation</label>
-                        <select class="form-control" id="interestCalculation" name="interest_calculation" required>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="yearly">Yearly</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="loanInterestPercentage">Loan Interest %</label>
-                        <input type="number" class="form-control" id="loanInterestPercentage" name="loan_interest_percentage" step="0.01">
-                    </div>
-                    <div class="form-group">
-                        <label for="loanDuration">Loan Duration</label>
-                        <input type="number" class="form-control" id="loanDuration" name="loan_duration" required>
-                        <select class="form-control mt-2" id="loanDurationUnit" name="loan_duration_unit" required>
-                            <option value="days">Days</option>
-                            <option value="weeks">Weeks</option>
-                            <option value="months">Months</option>
-                            <option value="years">Years</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="repaymentCycle">Repayment Cycle</label>
-                        <select class="form-control" id="repaymentCycle" name="repayment_cycle" required>
-                            <option value="daily">Daily</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="yearly">Yearly</option>
-                            <option value="once">Once</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="numberOfRepayments">Number of Repayments</label>
-                        <input type="number" class="form-control" id="numberOfRepayments" name="number_of_repayments" required readonly>
-                    </div>
-                    <div class="form-group">
-                        <label for="processingFee">Processing Fee</label>
-                        <input type="number" class="form-control" id="processingFee" name="processing_fee" step="0.01" min="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="registrationFee">Registration Fee</label>
-                        <input type="number" class="form-control" id="registrationFee" name="registration_fee" step="0.01" min="0" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="totalAmount">Total Amount</label>
-                        <input type="number" class="form-control" id="totalAmount" name="total_amount" readonly>
-                    </div>
-                    <div class="form-group">
-                        <label for="totalAmount">Total Amount inclusive of fee charged</label>
-                        <input type="number" class="form-control" id="totalAmount_inclusive" name="total_amount_inclusive" readonly>
-                    </div>
-                    <div class="form-group">
-                        <label for="repaymentAmount">Repayment Amount Per Cycle</label>
-                        <input type="number" class="form-control" id="repaymentAmount" name="repayment_amount" readonly>
-                    </div>
-                    
-                    <div class="form-group">
-                        <small>Submitting this application sends an approval request by SMS to manager accounts with a phone number on file.</small>
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                    </div>
-                </form>
-            </div>
-        </section>
+                </div>
+            </form>
+        </div>
     </main>
     
     <script>

@@ -150,10 +150,6 @@ foreach ($performing_rows as $loan) {
             z-index: 1050;
         }
 
-        #sidebarWrapper.collapsed {
-            transform: translateX(-100%);
-        }
-
         #sidebarWrapper .sidebar {
             height: auto;
             min-height: calc(100vh - 70px);
@@ -165,10 +161,6 @@ foreach ($performing_rows as $loan) {
             margin-left: 250px;
             padding: 34px 22px 60px;
             transition: margin-left .3s ease;
-        }
-
-        .main.sidebar-collapsed {
-            margin-left: 0;
         }
 
         .report-shell {
@@ -205,20 +197,6 @@ foreach ($performing_rows as $loan) {
             margin: 0;
         }
 
-        .sidebar-toggle-btn {
-            align-items: center;
-            background: transparent;
-            border: 1px solid #82939c;
-            color: #fff;
-            display: inline-flex;
-            flex: 0 0 auto;
-            font-size: 1.5rem;
-            height: 42px;
-            justify-content: center;
-            width: 42px;
-        }
-
-        .sidebar-toggle-btn:hover,
         .report-actions .btn:hover {
             background: var(--teal);
             border-color: var(--teal);
@@ -247,31 +225,44 @@ foreach ($performing_rows as $loan) {
 
         .summary-grid {
             display: grid;
-            gap: 12px;
+            gap: 14px;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             margin-bottom: 20px;
         }
 
         .summary-card {
-            background: #f7faf9;
+            align-items: flex-start;
+            background: var(--paper);
             border: 1px solid var(--line);
+            border-left: 4px solid var(--teal);
+            border-radius: 10px;
+            box-shadow: 0 5px 16px rgba(23, 35, 49, .06);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 96px;
             min-width: 0;
-            padding: 14px 12px;
-            text-align: center;
+            padding: 15px 16px;
+            text-align: left;
         }
 
         .summary-card strong {
-            color: var(--teal);
+            color: var(--ink);
             display: block;
-            font-size: 1.15rem;
+            font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.25;
             overflow-wrap: anywhere;
         }
 
         .summary-card span {
             color: var(--muted);
             display: block;
-            font-size: .8rem;
-            margin-top: 4px;
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            margin-top: 0;
+            text-transform: uppercase;
         }
 
         .filter-summary {
@@ -391,16 +382,11 @@ foreach ($performing_rows as $loan) {
                 width: min(82vw, 280px);
             }
 
-            #sidebarWrapper.mobile-open {
-                transform: translateX(0);
-            }
-
             #sidebarWrapper .sidebar {
                 width: 100%;
             }
 
-            .main,
-            .main.sidebar-collapsed {
+            .main {
                 margin-left: 0;
             }
         }
@@ -515,13 +501,10 @@ foreach ($performing_rows as $loan) {
         <?php include '../includes/sidebar.php'; ?>
     </div>
 
-    <main class="main" id="mainContent">
+    <main class="main loan-officer-report-page" id="mainContent">
         <div class="report-shell">
             <header class="report-header">
                 <div class="report-title">
-                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation" aria-expanded="true">
-                        <i class="bi bi-list"></i>
-                    </button>
                     <h1>Performing Book</h1>
                 </div>
                 <div class="report-actions">
@@ -543,24 +526,24 @@ foreach ($performing_rows as $loan) {
 
             <div class="summary-grid" aria-label="Performing book totals">
                 <div class="summary-card">
-                    <strong><?= number_format(count($performing_rows)); ?></strong>
                     <span>Performing Loans</span>
+                    <strong><?= number_format(count($performing_rows)); ?></strong>
                 </div>
                 <div class="summary-card">
-                    <strong>KSH <?= number_format($total_principal, 2); ?></strong>
                     <span>Total Principal</span>
+                    <strong>KSH <?= number_format($total_principal, 2); ?></strong>
                 </div>
                 <div class="summary-card">
-                    <strong>KSH <?= number_format($total_amount, 2); ?></strong>
                     <span>Total Amount</span>
+                    <strong>KSH <?= number_format($total_amount, 2); ?></strong>
                 </div>
                 <div class="summary-card">
-                    <strong>KSH <?= number_format($total_paid, 2); ?></strong>
                     <span>Total Paid</span>
+                    <strong>KSH <?= number_format($total_paid, 2); ?></strong>
                 </div>
                 <div class="summary-card">
-                    <strong>KSH <?= number_format($total_balance, 2); ?></strong>
                     <span>Loan Balance</span>
+                    <strong>KSH <?= number_format($total_balance, 2); ?></strong>
                 </div>
             </div>
 
@@ -635,32 +618,8 @@ foreach ($performing_rows as $loan) {
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const toggleButton = document.getElementById('sidebarToggleMain');
-            const sidebarWrapper = document.getElementById('sidebarWrapper');
-            const mainContent = document.getElementById('mainContent');
             const searchInput = document.getElementById('searchInput');
             const table = document.getElementById('performingTable');
-            const mobileSidebar = window.matchMedia('(max-width: 1199px)');
-
-            function updateSidebarMode() {
-                sidebarWrapper.classList.remove('collapsed', 'mobile-open');
-                mainContent.classList.remove('sidebar-collapsed');
-                toggleButton.setAttribute('aria-expanded', String(!mobileSidebar.matches));
-            }
-
-            toggleButton.addEventListener('click', function () {
-                if (mobileSidebar.matches) {
-                    const isOpen = sidebarWrapper.classList.toggle('mobile-open');
-                    toggleButton.setAttribute('aria-expanded', String(isOpen));
-                    return;
-                }
-
-                const isCollapsed = sidebarWrapper.classList.toggle('collapsed');
-                mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
-                toggleButton.setAttribute('aria-expanded', String(!isCollapsed));
-            });
-
-            mobileSidebar.addEventListener('change', updateSidebarMode);
 
             searchInput.addEventListener('input', function () {
                 const filter = this.value.toLowerCase().replace(/[^a-z0-9]/g, '');

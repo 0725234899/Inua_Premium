@@ -298,6 +298,9 @@ if (empty($_SESSION['advance_statement_csrf'])) {
         .badge-cleared { background: #edf0f2; color: #53636d; }
         .empty { color: var(--muted); padding: 25px 22px; }
         .footer { color: var(--muted); font-size: .78rem; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .actions form { display: inline-flex !important; }
+        .actions a, .actions button { align-items: center; border-radius: 8px; display: inline-flex; justify-content: center; min-height: 42px; }
         @media (max-width: 760px) { .summary-grid, .details { grid-template-columns: repeat(2, 1fr); } .actions { margin-top: 20px; position: static; } }
         @media (max-width: 480px) { .statement-shell { padding: 0 12px; } .summary-grid, .details { grid-template-columns: 1fr; } .statement-heading { padding: 24px; } .statement-heading h1 { font-size: 1.8rem; } }
         @media print { body { background: #fff; } .statement-shell { margin: 0; max-width: none; } .actions, #header { display: none !important; } .statement-heading { background: #fff; border: 1px solid #999; color: #000; } .statement-heading p, .eyebrow { color: #444; } }

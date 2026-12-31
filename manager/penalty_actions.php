@@ -226,7 +226,7 @@ $actionsResult = $conn->query("SELECT pa.*, b.full_name AS borrower_name
 </head>
 <body>
 <div class="sidebar" id="sidebarWrapper"><?php include '../includes/sidebar.php'; ?></div>
-<main class="main" id="mainContent">
+<main class="main manager-polished-page" id="mainContent">
     <div class="header d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center"><button type="button" class="sidebar-toggle-btn" id="sidebarToggleMain" aria-label="Toggle navigation"><i class="bi bi-list"></i></button><h1 class="mb-0">Penalty Actions</h1></div>
         <a href="penalty_breakdown.php" class="btn">Back to Penalties</a>

@@ -680,6 +680,7 @@ $summaryNet = array_sum(array_column($recentPayrolls, 'net_pay'));
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Payroll Records</title>
     <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/manager-responsive.css?v=<?php echo filemtime(__DIR__ . '/assets/css/manager-responsive.css'); ?>" rel="stylesheet">
     <style>
         :root { --ink:#172331; --muted:#687582; --line:#dbe3e8; --paper:#fff; --canvas:#f2f5f6; --teal:#147d78; --gold:#c7973e; }
         body { background:var(--canvas); color:var(--ink); font-family:"Trebuchet MS",Arial,sans-serif; }
@@ -689,7 +690,7 @@ $summaryNet = array_sum(array_column($recentPayrolls, 'net_pay'));
         .report-heading p { color:#c3d0d6; margin:0; }
         .report-meta { color:#e5c579; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; }
         .report-actions { position:absolute; right:34px; bottom:27px; display:flex; gap:8px; }
-        .report-actions a { border:1px solid #82939c; color:#fff; background:transparent; padding:8px 14px; text-decoration:none; }
+        .report-actions a { align-items:center; border:1px solid #82939c; border-radius:8px; color:#fff; background:transparent; display:inline-flex; justify-content:center; min-height:44px; padding:8px 14px; text-decoration:none; }
         .report-actions a:hover { background:var(--teal); border-color:var(--teal); }
         .metric-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:18px 0; }
         .metric { background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--teal); padding:18px 20px; }
@@ -710,7 +711,7 @@ $summaryNet = array_sum(array_column($recentPayrolls, 'net_pay'));
         .summary-metric small { color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
         .summary-metric h3 { font-family:Georgia,serif; margin:8px 0 0; }
         .report-footer { color:var(--muted); font-size:.78rem; margin-top:14px; }
-        @media(max-width:850px){.report-heading{padding:24px}.report-actions{margin-top:20px;position:static}.metric-grid,.summary-metrics{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:850px){.report-heading{padding:24px}.report-actions{flex-wrap:wrap;margin-top:20px;position:static}.metric-grid,.summary-metrics{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:520px){.report-shell{padding:0 12px}.metric-grid,.summary-metrics{grid-template-columns:1fr}.report-heading h1{font-size:1.8rem}}
         @media print{body{background:#fff}.report-shell{margin:0;max-width:none}.report-actions,#header{display:none!important}.report-heading{color:#000;background:#fff;border:1px solid #999}.report-heading p,.report-meta{color:#444}.metric,.table-panel{break-inside:avoid}}
     </style>

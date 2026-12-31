@@ -1460,149 +1460,430 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Make Repayment</title>
+    <link href="assets/css/manager-responsive.css?v=<?php echo filemtime(__DIR__ . '/assets/css/manager-responsive.css'); ?>" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
     <style>
+        :root {
+            --repayment-ink: #172b45;
+            --repayment-muted: #64748b;
+            --repayment-line: #e2e8f0;
+            --repayment-primary: #1769aa;
+        }
+
         body {
+            background: #f3f6fa;
+            color: var(--repayment-ink);
             font-family: 'Poppins', sans-serif;
-            background-color: #f4f6f9;
             margin: 0;
-            padding: 0;
         }
 
-        .container {
-            max-width: 700px;
-            margin: 50px auto;
-            background-color: #ffffff;
+        .repayment-page {
+            min-height: 100vh;
+            padding: 34px 18px 56px;
+        }
+
+        .repayment-shell {
+            margin: 0 auto;
+            max-width: 1120px;
+        }
+
+        .repayment-hero {
+            align-items: center;
+            background: linear-gradient(120deg, #172b45, #245b79);
+            border-radius: 18px;
+            box-shadow: 0 14px 32px rgba(23, 43, 69, .14);
+            color: #fff;
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            padding: 28px 32px;
+        }
+
+        .repayment-eyebrow {
+            color: #b7d9ed;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            margin: 0 0 8px;
+            text-transform: uppercase;
+        }
+
+        .repayment-hero h1 {
+            color: #fff;
+            font-size: clamp(1.7rem, 3vw, 2.35rem);
+            font-weight: 700;
+            letter-spacing: -.03em;
+            margin: 0;
+        }
+
+        .repayment-hero p:last-child {
+            color: #d3e2ed;
+            margin: 8px 0 0;
+        }
+
+        .repayment-back-link {
+            align-items: center;
+            background: #fff;
+            border: 0;
+            border-radius: 9px;
+            color: var(--repayment-ink);
+            display: inline-flex;
+            flex: 0 0 auto;
+            font-weight: 700;
+            justify-content: center;
+            min-height: 46px;
+            padding: 10px 16px;
+            text-decoration: none;
+        }
+
+        .repayment-back-link:hover {
+            background: #e9f4fb;
+            color: var(--repayment-ink);
+        }
+
+        .repayment-page > .repayment-shell > .alert {
             border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            padding: 30px;
+            margin-bottom: 18px;
         }
 
-        h2 {
-            font-size: 26px;
-            font-weight: bold;
-            text-align: center;
-            color: #343a40;
-            margin-bottom: 20px;
+        .bulk-repayment-card {
+            background: #fff;
+            border: 1px solid var(--repayment-line);
+            border-radius: 18px;
+            box-shadow: 0 8px 28px rgba(23, 43, 69, .07);
+            overflow: hidden;
         }
 
-        .form-label {
-            font-weight: 500;
-            color: #555;
+        .bulk-card-heading {
+            border-bottom: 1px solid var(--repayment-line);
+            padding: 22px 28px 18px;
         }
 
-        .form-control {
+        .bulk-card-heading h2 {
+            color: var(--repayment-ink);
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .bulk-card-heading p {
+            color: var(--repayment-muted);
+            margin: 6px 0 0;
+        }
+
+        #bulk_section {
+            padding: 24px 28px 28px;
+        }
+
+        .bulk-search {
+            align-items: stretch;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            max-width: 760px;
+        }
+
+        .bulk-search .form-control,
+        .bulk-repayment-table .form-control {
+            border-color: #cbd5e1;
             border-radius: 8px;
-            border: 1px solid #ddd;
-            padding: 10px;
-            font-size: 16px;
+            min-height: 44px;
         }
 
-        .btn-primary, .btn-success {
-            font-size: 16px;
-            font-weight: bold;
-            padding: 10px 15px;
+        .bulk-search .btn,
+        .bulk-actions .btn {
+            align-items: center;
             border-radius: 8px;
-            transition: 0.3s ease-in-out;
+            display: inline-flex;
+            font-weight: 700;
+            justify-content: center;
+            min-height: 44px;
+            padding: 9px 16px;
         }
 
-        .btn-primary {
-            background-color: #007bff;
-            border-color: #007bff;
+        .bulk-search .btn {
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
 
-        .btn-primary:hover {
-            background-color: #0056b3;
-        }
-
-        .btn-success {
-            background-color: #28a745;
-            border-color: #28a745;
-        }
-
-        .btn-success:hover {
-            background-color: #1e7e34;
-        }
-
-        .table-container {
-            background: white;
-            padding: 20px;
+        #bulk_search_results {
+            background: #fbfdff;
+            border: 1px solid var(--repayment-line);
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 20px;
         }
 
-        .table thead {
-            background-color: #007bff;
-            color: white;
-            font-weight: bold;
+        #bulk_search_results .d-flex {
+            gap: 12px;
         }
 
-        .table-striped tbody tr:nth-of-type(odd) {
-            background-color: #f8f9fa;
+        #bulk_search_results .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            min-height: 40px;
         }
 
-        .table td, .table th {
+        .bulk-table-wrap {
+            border: 1px solid var(--repayment-line);
+            border-radius: 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .bulk-repayment-table {
+            margin: 0;
+            min-width: 760px;
+        }
+
+        .bulk-repayment-table thead th {
+            background: #203b5c;
+            border-color: #203b5c;
+            color: #fff;
+            font-size: .82rem;
+            font-weight: 600;
+            padding: 13px 14px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .bulk-repayment-table td {
             padding: 12px;
-            text-align: center;
+            vertical-align: middle;
         }
 
-        @media (max-width: 768px) {
-            .container {
-                width: 90%;
+        .bulk-repayment-table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .bulk-repayment-table td:first-child {
+            min-width: 240px;
+        }
+
+        .bulk-repayment-table td:nth-child(2),
+        .bulk-repayment-table td:nth-child(3) {
+            min-width: 170px;
+        }
+
+        .bulk-repayment-table .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            min-height: 40px;
+        }
+
+        .bulk-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .bulk-suggestions-box {
+            border: 1px solid var(--repayment-line) !important;
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(23, 43, 69, .14);
+            max-width: calc(100vw - 24px);
+        }
+
+        .bulk-suggestions-box > div {
+            border-bottom: 1px solid #edf2f7;
+            padding: 10px 12px !important;
+        }
+
+        .bulk-suggestions-box > div:hover {
+            background: #f1f7fb;
+        }
+
+        @media (max-width: 760px) {
+            .repayment-page {
+                padding: 20px 14px 36px;
+            }
+
+            .repayment-hero {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 24px;
+            }
+
+            .bulk-card-heading {
+                padding: 20px 22px 16px;
+            }
+
+            #bulk_section {
+                padding: 20px 22px 22px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .repayment-page {
+                padding: 14px 10px 28px;
+            }
+
+            .repayment-hero {
+                border-radius: 14px;
+                gap: 16px;
                 padding: 20px;
             }
 
-            .table {
-                font-size: 14px;
+            .repayment-back-link {
+                width: 100%;
+            }
+
+            .bulk-repayment-card {
+                border-radius: 14px;
+            }
+
+            .bulk-card-heading {
+                padding: 18px 16px 14px;
+            }
+
+            #bulk_section {
+                padding: 16px;
+            }
+
+            .bulk-search {
+                flex-direction: column;
+            }
+
+            .bulk-search .btn {
+                width: 100%;
+            }
+
+            .bulk-table-wrap {
+                border: 0;
+                overflow: visible;
+            }
+
+            .bulk-repayment-table {
+                border: 0;
+                display: block;
+                min-width: 0;
+                width: 100%;
+            }
+
+            .bulk-repayment-table thead {
+                clip: rect(0, 0, 0, 0);
+                height: 1px;
+                overflow: hidden;
+                position: absolute;
+                white-space: nowrap;
+                width: 1px;
+            }
+
+            .bulk-repayment-table tbody {
+                display: grid;
+                gap: 12px;
+            }
+
+            .bulk-repayment-table tbody tr {
+                background: #fff;
+                border: 1px solid var(--repayment-line);
+                border-radius: 12px;
+                display: block;
+                overflow: hidden;
+                padding: 6px 10px;
+            }
+
+            .bulk-repayment-table tbody td {
+                align-items: center;
+                border: 0;
+                border-bottom: 1px solid #edf2f7;
+                display: grid;
+                gap: 10px;
+                grid-template-columns: minmax(100px, 38%) minmax(0, 1fr);
+                min-width: 0 !important;
+                padding: 9px 2px;
+                text-align: left;
+            }
+
+            .bulk-repayment-table tbody td::before {
+                color: #52657c;
+                content: attr(data-label);
+                font-size: .78rem;
+                font-weight: 700;
+            }
+
+            .bulk-repayment-table tbody td:last-child {
+                border-bottom: 0;
+            }
+
+            .bulk-repayment-table tbody td .btn {
+                width: 100%;
+            }
+
+            .bulk-actions {
+                flex-direction: column;
+            }
+
+            .bulk-actions .btn {
+                width: 100%;
+            }
+
+            #bulk_search_results .d-flex {
+                align-items: stretch !important;
+                flex-direction: column;
+            }
+
+            #bulk_search_results .btn {
+                width: 100%;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container mt-4">
-        <a href="manager_dashboard.php" class="btn btn-primary mb-3">
-            <i class="fa fa-arrow-left"></i> Back to Dashboard
-        </a>
-        <h2>Make a Loan Payments here 👇</h2>
+    <main class="repayment-page">
+        <div class="repayment-shell">
+            <header class="repayment-hero">
+                <div>
+                    <p class="repayment-eyebrow">Collections · Loan servicing</p>
+                    <h1>Record loan repayments</h1>
+                    <p>Add one or more borrower payments to the repayment register.</p>
+                </div>
+                <a href="manager_dashboard.php" class="repayment-back-link">Back to dashboard</a>
+            </header>
         <?= $message; ?>
 
-        <!-- Bulk-only page: single repayment/search removed -->
-
-        <!-- Bulk Repayments Section -->
-        <div class="container mb-4">
-            <h3>Bulk Repayments</h3>
-            <p class="text-muted">Add multiple repayments at once. You can also search borrowers and add them to the bulk list.</p>
-            <div id="bulk_section">
-                <div class="mb-3 d-flex">
-                    <input type="text" id="bulk_search_key" class="form-control" placeholder="Search by name, phone, or unique ID">
-                    <button type="button" id="bulk_search_btn" class="btn btn-primary ms-2">Search Borrowers</button>
+            <section class="bulk-repayment-card" aria-labelledby="bulk-repayment-heading">
+                <div class="bulk-card-heading">
+                    <h2 id="bulk-repayment-heading">Bulk repayments</h2>
+                    <p>Add multiple payments, or search for a borrower to add them to the list.</p>
                 </div>
-                <div id="bulk_search_results" style="max-height:250px; overflow:auto; display:none;" class="mb-3"></div>
+            <div id="bulk_section">
+                <div class="bulk-search">
+                    <label class="visually-hidden" for="bulk_search_key">Search borrowers by name, phone, or unique ID</label>
+                    <input type="text" id="bulk_search_key" class="form-control" placeholder="Search by name, phone, or unique ID">
+                    <button type="button" id="bulk_search_btn" class="btn btn-primary">Search borrowers</button>
+                </div>
+                <div id="bulk_search_results" style="max-height:250px; overflow:auto; display:none;" class="mb-3" aria-live="polite"></div>
                 <form method="POST" id="bulk_form">
-                    <table class="table table-bordered" id="bulk_table">
+                    <div class="table-responsive bulk-table-wrap">
+                    <table class="table table-bordered align-middle bulk-repayment-table" id="bulk_table">
+                        <caption class="visually-hidden">Repayment entries to submit</caption>
                         <thead>
                             <tr>
                                 <th>Borrower Mobile / ID</th>
                                 <th>Amount (KES)</th>
                                 <th>Payment Date</th>
-                                <th></th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" placeholder="Mobile or Unique ID" required autocomplete="off"></td>
-                                <td><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required></td>
-                                <td><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required></td>
-                                <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button></td>
+                                <td data-label="Borrower mobile / ID"><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" placeholder="Mobile or unique ID" required autocomplete="off" aria-label="Borrower mobile or unique ID"></td>
+                                <td data-label="Amount (KES)"><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required aria-label="Repayment amount in KES"></td>
+                                <td data-label="Payment date"><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required aria-label="Payment date"></td>
+                                <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)" aria-label="Remove repayment row">Remove</button></td>
                             </tr>
                         </tbody>
                     </table>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="addRow()">Add Row</button>
-                    <button type="submit" name="bulk_repay" class="btn btn-success btn-sm">Submit Bulk Repayments</button>
+                    </div>
+                    <div class="bulk-actions">
+                        <button type="button" class="btn btn-outline-secondary" onclick="addRow()">Add another repayment</button>
+                        <button type="submit" name="bulk_repay" class="btn btn-success">Submit repayments</button>
+                    </div>
                 </form>
             </div>
-        </div>
+            </section>
 
         <script>
             document.getElementById('bulk_search_btn').addEventListener('click', function() {
@@ -1639,10 +1920,10 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
                 const tbody = document.querySelector('#bulk_table tbody');
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" value="${mobile}" required autocomplete="off"></td>
-                    <td><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required></td>
-                    <td><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required></td>
-                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button></td>
+                    <td data-label="Borrower mobile / ID"><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" value="${mobile}" required autocomplete="off" aria-label="Borrower mobile or unique ID"></td>
+                    <td data-label="Amount (KES)"><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required aria-label="Repayment amount in KES"></td>
+                    <td data-label="Payment date"><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required aria-label="Payment date"></td>
+                    <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)" aria-label="Remove repayment row">Remove</button></td>
                 `;
                 tbody.appendChild(tr);
                 document.getElementById('bulk_search_results').style.display = 'none';
@@ -1654,10 +1935,10 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
                 const tbody = document.querySelector('#bulk_table tbody');
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" placeholder="Mobile or Unique ID" required autocomplete="off"></td>
-                    <td><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required></td>
-                    <td><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required></td>
-                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button></td>
+                        <td data-label="Borrower mobile / ID"><input type="text" name="bulk_mobile[]" class="form-control bulk_mobile_input" placeholder="Mobile or unique ID" required autocomplete="off" aria-label="Borrower mobile or unique ID"></td>
+                        <td data-label="Amount (KES)"><input type="number" step="0.01" name="bulk_amount[]" class="form-control" required aria-label="Repayment amount in KES"></td>
+                        <td data-label="Payment date"><input type="date" name="bulk_date[]" class="form-control" value="<?= date('Y-m-d'); ?>" required aria-label="Payment date"></td>
+                        <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)" aria-label="Remove repayment row">Remove</button></td>
                 `;
                 tbody.appendChild(tr);
             }
@@ -1735,6 +2016,7 @@ function sendPaymentRecordToStaff($loan_id, $amount_paid, $conn) {
         </script>
 
         <!-- Single repayment results removed; bulk repayments only -->
-    </div>
+        </div>
+    </main>
 </body>
 </html>

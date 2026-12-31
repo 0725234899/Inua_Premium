@@ -9,6 +9,9 @@ if (!isset($_SESSION['email']) || empty($_SESSION['email'])) {
 }
 require_once __DIR__ . '/../../includes/functions.php';
 ?>
+<?php if (!defined('MANAGER_RESPONSIVE_STYLESHEET')): define('MANAGER_RESPONSIVE_STYLESHEET', true); ?>
+<link href="assets/css/manager-responsive.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/manager-responsive.css'); ?>" rel="stylesheet">
+<?php endif; ?>
 <!-- ======= Header ======= -->
 <header id="header" class="header" style="background: linear-gradient(90deg, #00c6ff, #0072ff); 
     padding: 15px 0; position: fixed; top: 0; width: 100%; z-index: 1000;">
@@ -97,11 +100,31 @@ require_once __DIR__ . '/../../includes/functions.php';
             return;
         }
 
+        var mobileSidebarQuery = window.matchMedia('(max-width: 1199px)');
+        function syncSidebarToViewport() {
+            if (mobileSidebarQuery.matches) {
+                sidebar.classList.add('collapsed');
+                if (mainContent) {
+                    mainContent.classList.remove('sidebar-collapsed');
+                }
+            } else {
+                sidebar.classList.remove('collapsed');
+                if (mainContent) {
+                    mainContent.classList.remove('sidebar-collapsed');
+                }
+            }
+            toggleButton.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
+        }
+
+        syncSidebarToViewport();
+        window.addEventListener('resize', syncSidebarToViewport);
+
         toggleButton.addEventListener('click', function () {
             sidebar.classList.toggle('collapsed');
             if (mainContent) {
                 mainContent.classList.toggle('sidebar-collapsed');
             }
+            toggleButton.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
         });
     });
 </script>
